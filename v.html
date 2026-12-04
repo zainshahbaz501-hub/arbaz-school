@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbaz Public School</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Arbaz Public School">
+<meta property="og:description" content="Fee voucher / receipt. Tap to view and download.">
+<meta property="og:image" content="https://arbazschool.pages.dev/icons/icon-512.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  .voucher-pair{width:100%;border-collapse:collapse;margin-bottom:16px;page-break-inside:avoid;font-family:Arial,"Segoe UI",sans-serif;color:#1f1f1f;}
+  .voucher-pair td.vp-cell{width:49.5%;vertical-align:top;padding:0;}
+  .voucher-pair td.vp-cut{width:18px;vertical-align:top;padding:0;}
+  .voucher{border:1px solid #9fb0c2;font-size:11px;overflow:hidden;background:#fff;}
+  .cutline{position:relative;border-left:1px dashed #999;}
+  .cutline::before{content:"\2702";position:absolute;top:-2px;left:-9px;background:#fff;font-size:11px;color:#888;padding:0 2px;}
+  .v-headerbar{background:#1d3a5c;color:#fff;text-align:center;padding:9px 8px 7px;}
+  .v-headerbar .v-title{font-size:15px;font-weight:bold;letter-spacing:.3px;}
+  .v-headerbar .v-sub{font-size:10px;color:#cdd7e3;margin-top:2px;}
+  .v-headerbar .v-copy{font-size:9.5px;color:#e6c878;margin-top:3px;letter-spacing:1px;font-weight:bold;}
+  .v-monthbar{background:#284b73;color:#fff;text-align:center;font-size:10.5px;font-weight:bold;padding:5px 0;letter-spacing:.4px;}
+  .v-table{width:100%;border-collapse:collapse;}
+  .v-table td{border:1px solid #c7d0d9;padding:5px 8px;font-size:10.8px;color:#1f1f1f;background:#fff;}
+  .v-table td.label{background:#eef1f5;font-weight:bold;width:46%;}
+  .v-table tr.prevbal td{background:#fdf1cf;}
+  .v-table tr.sectionbar td{background:#1d3a5c;color:#fff;text-align:center;font-weight:bold;font-size:10px;letter-spacing:.4px;padding:4px 0;}
+  .v-table tr.totalrow td.label{background:#1d3a5c;color:#fff;font-weight:bold;font-size:11.5px;}
+  .v-table tr.totalrow td.value{background:#cfe0ef;color:#1d3a5c;font-weight:bold;font-size:12.5px;}
+  .v-footer{padding:6px 8px;font-size:9.5px;border-top:1px solid #c7d0d9;display:flex;justify-content:space-between;color:#1f1f1f;}
+  .v-note{padding:6px 8px;font-size:9px;color:#a33;background:#fdf2ef;border-top:1px solid #c7d0d9;}
+  .v-note b{color:#a33;}
+  .v-note.info{background:#eef1f5;color:#1f1f1f;}
+  .v-note.info b{color:#1f1f1f;}
+  .rc{max-width:760px;margin:0 auto 18px;background:#fff;color:#1f2733;font-family:Arial,"Segoe UI",sans-serif;border:1px solid #c9d3df;border-radius:10px;overflow:hidden;page-break-inside:avoid;break-inside:avoid;}
+  .rc-top{background:linear-gradient(135deg,#1d3a5c,#284b73);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:16px;}
+  .rc-logo{width:54px;height:54px;border-radius:50%;background:#fff;color:#1d3a5c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none;border:3px solid #e6c878;}
+  .rc-top h1{margin:0;font-size:21px;letter-spacing:.6px;} .rc-top .rc-sub{font-size:12.5px;color:#cdd7e3;margin-top:2px;}
+  .rc-tag{margin-left:auto;background:#e6c878;color:#1d3a5c;font-weight:800;font-size:12px;letter-spacing:.8px;padding:7px 12px;border-radius:20px;text-align:center;white-space:nowrap;}
+  .rc-body{padding:16px 20px 6px;}
+  .rc-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin-bottom:14px;}
+  .rc-info div{display:flex;gap:8px;font-size:13px;border-bottom:1px dashed #d5dde7;padding:5px 0;} .rc-info b{color:#5a6b80;font-weight:600;min-width:92px;}
+  .rc-info span{font-weight:700;color:#1d3a5c;}
+  .rc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px;}
+  .rc-tile{border:1px solid #d5dde7;border-radius:10px;padding:10px 12px;text-align:center;background:#f6f8fb;}
+  .rc-tile .l{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:#5a6b80;font-weight:700;}
+  .rc-tile .v{font-size:24px;font-weight:800;color:#1d3a5c;margin-top:3px;line-height:1.1;} .rc-tile .s{font-size:11.5px;color:#5a6b80;margin-top:2px;}
+  .rc-tile.gold{background:#fff7df;border-color:#e6c878;} .rc-tile.gold .v{color:#8a5a00;}
+  .rc-tile.good .v{color:#1f6b36;} .rc-tile.bad .v{color:#b3261e;}
+  .rc-h{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1d3a5c;text-transform:uppercase;margin:6px 0 6px;border-left:4px solid #e6c878;padding-left:8px;}
+  .rc-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;}
+  .rc-table th{background:#1d3a5c;color:#fff;font-size:11px;letter-spacing:.5px;text-transform:uppercase;padding:7px 8px;text-align:left;}
+  .rc-table td{padding:7px 8px;border-bottom:1px solid #e3e8ef;} .rc-table tr:nth-child(even) td{background:#f8fafc;}
+  .rc-table .n{text-align:right;font-variant-numeric:tabular-nums;} .rc-table tfoot td{font-weight:800;background:#eef3f9 !important;color:#1d3a5c;border-top:2px solid #1d3a5c;}
+  .rc-bar{height:6px;background:#e3e8ef;border-radius:4px;overflow:hidden;min-width:60px;} .rc-bar i{display:block;height:100%;background:#2f7d4a;border-radius:4px;}
+  .rc-bar i.mid{background:#c28a12;} .rc-bar i.low{background:#b3261e;}
+  .rc-att{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+  .rc-att div{border:1px solid #d5dde7;border-radius:8px;padding:8px;text-align:center;font-size:11px;color:#5a6b80;text-transform:uppercase;font-weight:700;}
+  .rc-att div b{display:block;font-size:19px;color:#1d3a5c;margin-top:2px;text-transform:none;}
+  .rc-final{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#1d3a5c,#284b73);color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:14px;}
+  .rc-final .l{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#e6c878;font-weight:800;} .rc-final .f{font-size:12px;color:#cdd7e3;margin-top:3px;}
+  .rc-final .v{margin-left:auto;font-size:30px;font-weight:800;} .rc-final .g{text-align:center;font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:#cdd7e3;background:rgba(255,255,255,.12);border-radius:8px;padding:6px 12px;}
+  .rc-final .g b{display:block;font-size:22px;color:#e6c878;letter-spacing:0;text-transform:none;} .rc-final .g span{display:block;font-size:10px;text-transform:none;letter-spacing:0;}
+  .rc-final .v + .g{margin-left:0;}
+  .rc-rem{border:1px solid #e6c878;background:#fffbef;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px;color:#4a3b10;}
+  .rc-sign{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 20px 14px;}
+  .rc-sign div{flex:1;text-align:center;font-size:11.5px;color:#5a6b80;border-top:1px solid #7b8a9c;padding-top:5px;}
+  .rc-stamp{flex:none !important;border:3px solid #1f6b36 !important;color:#1f6b36 !important;font-weight:800;font-size:18px !important;letter-spacing:3px;padding:6px 14px !important;transform:rotate(-7deg);border-radius:6px;}
+  .rc-stamp.fail{border-color:#b3261e !important;color:#b3261e !important;}
+  .rc-foot{background:#eef1f5;font-size:11px;color:#3b4656;padding:7px 20px;}
+  @media (max-width:560px){ .rc-top{padding:14px;} .rc-top h1{font-size:17px;} .rc-tag{font-size:10.5px;padding:6px 9px;} .rc-info{grid-template-columns:1fr;} .rc-att{grid-template-columns:repeat(2,minmax(0,1fr));} .rc-body{padding:12px;} .rc-table{font-size:12px;} .rc-table th, .rc-table td{padding:6px 5px;} .rc-hide-sm{display:none;} }
+  @media print{ .rc{border:1px solid #1d3a5c !important;page-break-after:always;break-after:page;} }
+  .receipt{max-width:420px;border:1px solid #9fb0c2;font-family:Arial,"Segoe UI",sans-serif;color:#1f1f1f;background:#fff;margin:0 auto 18px;page-break-inside:avoid;}
+  .receipt .paid-stamp{display:inline-block;border:2px solid #1f6b36;color:#1f6b36;font-weight:bold;padding:2px 10px;transform:rotate(-6deg);letter-spacing:2px;font-size:13px;}
+  @media print{
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    @page{size:A4 landscape;margin:8mm;}
+    .voucher-pair{page-break-after:always;break-after:page;break-inside:avoid;table-layout:fixed;}
+    .vp-cell{width:49% !important;}
+    .vp-cut{width:18px !important;}
+    .voucher{border:1.2px solid #1d3a5c !important;font-size:10.5px !important;}
+    .v-table td{border:.8px solid #6b7d90 !important;padding:4px 7px !important;}
+    .cutline{border-left:1.5px dashed #555 !important;}
+  }
+</style>
+<style>
+  :root{--bg:#eef1f5;--ink:#1f1f1f;}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15181d;--ink:#eee;}}
+  :root[data-theme="dark"]{--bg:#15181d;--ink:#eee;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Segoe UI",sans-serif;padding:16px;}
+  .wrap{max-width:440px;margin:0 auto;} .wrap.wide{max-width:800px;} .wrap.wide .bar{max-width:760px;}
+  #doc .voucher,#doc .receipt{max-width:420px;margin:0 auto;font-size:13px;}
+  #doc .v-table td{font-size:13px;padding:7px 9px;}
+  #doc .v-footer,#doc .v-note{font-size:11.5px;}
+  .bar{display:flex;gap:10px;margin:14px auto 0;max-width:420px;}
+  .bar button{flex:1;border:none;border-radius:10px;padding:13px 10px;font-size:15px;font-weight:bold;cursor:pointer;background:#1d3a5c;color:#fff;}
+  .bar button.alt{background:#fff;color:#1d3a5c;border:1.5px solid #1d3a5c;}
+  .msg{max-width:420px;margin:40px auto;text-align:center;line-height:1.5;}
+  @media print{body{background:#fff;padding:0;} .bar{display:none;} #doc .voucher,#doc .receipt{max-width:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="doc"></div>
+  <div class="bar" id="bar" hidden><button id="dl">Download Image</button><button class="alt" onclick="window.print()">Print / PDF</button></div>
+</div>
+<script>
+const SCHOOL = "ARBAZ PUBLIC SCHOOL";
+const money = n => "Rs. " + (Number(n) || 0).toLocaleString("en-US");
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+/* SHARED-DOC-START: ye hissa build ke waqt v.html (waldain wala link page) mein copy hota hai. Sirf money/esc par chalta hai. */
+const COMPLAINTS = "**For complaints:** Mr. Khalil Zia — 0301-1114148  |  Shahbaz Qamar — 0300-6198301";
+function specHTML(d){
+  if (d.k === "card") return cardHTML(d);
+  const E = esc, B = t => E(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), F = d.f || [], last = F.length - 1;
+  const rows = (d.r || []).map(([l, v, c]) => c === "s" ? `<tr class="sectionbar"><td colspan="2">${E(l)}</td></tr>`
+    : c === "t" ? `<tr class="totalrow"><td class="label">${E(l)}:</td><td class="value">${E(v)}</td></tr>`
+    : `<tr${c === "p" ? ' class="prevbal"' : ""}><td class="label">${E(l)}:</td><td>${E(v)}</td></tr>`).join("");
+  const foot = F.map((it, i) => { const st = d.st && i === last;
+    return `<div class="v-footer" style="${st ? "align-items:center" : it.length === 1 ? "justify-content:flex-start" : ""}">${it.map(x => `<span>${E(x)}</span>`).join("")}${st ? `<span class="paid-stamp"${d.stc ? ` style="color:${d.stc};border-color:${d.stc}"` : ""}>${E(d.st)}</span>` : ""}</div>`; }).join("");
+  const notes = (d.n || []).map(([k, t]) => `<div class="v-note${k === "i" ? " info" : ""}">${k === "w" ? "&#x26A0; " : ""}${B(t)}</div>`).join("");
+  return `<div class="${d.k === "r" ? "receipt" : "voucher"}"><div class="v-headerbar"><div class="v-title">${E(d.h || SCHOOL)}</div><div class="v-sub">${E(d.s)}</div><div class="v-copy">${E(d.c)}</div></div>
+    <div class="v-monthbar">${E(d.m)}</div><table class="v-table">${rows}</table>${foot}${notes}</div>`;
+}
+/* Report card (result + monthly report): professional layout */
+function cardHTML(d){
+  const E = esc, bar = p => `<div class="rc-bar"><i class="${p >= 60 ? "" : p >= 40 ? "mid" : "low"}" style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
+  let h = `<div class="rc"><div class="rc-top"><div class="rc-logo">APS</div><div><h1>${E(d.school || "ARBAZ PUBLIC SCHOOL")}</h1><div class="rc-sub">${E(d.title)}</div></div><div class="rc-tag">${E(d.tag)}</div></div><div class="rc-body">`;
+  h += `<div class="rc-info">${(d.info || []).map(([l, v]) => `<div><b>${E(l)}</b><span>${E(v)}</span></div>`).join("")}</div>`;
+  if (d.tiles && d.tiles.length) h += `<div class="rc-tiles">${d.tiles.map(([l, v, sm, tone]) => `<div class="rc-tile ${tone || ""}"><div class="l">${E(l)}</div><div class="v">${E(v)}</div>${sm ? `<div class="s">${E(sm)}</div>` : ""}</div>`).join("")}</div>`;
+  if (d.subs && d.subs.length){
+    h += `<div class="rc-h">${E(d.subsTitle || "Subject-wise Marks")}</div><table class="rc-table"><thead><tr><th>Subject</th><th class="n">Total</th><th class="n">Obtained</th><th class="n">%</th><th class="rc-hide-sm"></th><th class="n">Grade</th></tr></thead><tbody>`;
+    const taken = d.subs.filter(x => x[1] !== "" && x[1] != null);   /* jin subjects ka test hi nahi hua, card par na dikhein */
+    (taken.length ? taken : d.subs).forEach(([n, m, t]) => { const ab = m === "A", em = m === "" || m == null, pc = ab || em ? 0 : Math.round(Number(m) / (Number(t) || 1) * 100);
+      h += `<tr><td><b>${E(n)}</b></td><td class="n">${E(t)}</td><td class="n">${ab ? '<b style="color:#b3261e">Absent</b>' : em ? "—" : `<b>${E(m)}</b>`}</td><td class="n">${ab || em ? "—" : pc + "%"}</td><td class="rc-hide-sm">${ab || em ? "" : bar(pc)}</td><td class="n">${ab || em ? "—" : resGrade(pc)}</td></tr>`; });
+    h += `</tbody><tfoot><tr><td>Total</td><td class="n">${E(d.max)}</td><td class="n">${E(d.tot)}</td><td class="n">${E(d.pct)}%</td><td class="rc-hide-sm"></td><td class="n">${E(d.grade)}</td></tr></tfoot></table>`;
+  }
+  if (d.att) h += `<div class="rc-h">Attendance</div><div class="rc-att"><div>School days<b>${E(d.att[0])}</b></div><div>Present<b>${E(d.att[1])}</b></div><div>Absent<b style="color:${d.att[2] ? "#b3261e" : "#1d3a5c"}">${E(d.att[2])}</b></div><div>Attendance<b>${E(d.att[3])}%</b></div></div>`;
+  if (d.final) h += `<div class="rc-final"><div class="l">Final Result</div><div class="v">${E(d.final[0])}%</div><div class="g">Grade<b>${E(d.final[1])}</b></div>${d.final[2] ? `<div class="g">Position<b>${E(d.final[2])}</b><span>of ${E(d.final[3])}</span></div>` : ""}</div>`;
+  if (d.remark) h += `<div class="rc-h">Teacher&rsquo;s Remarks</div><div class="rc-rem">${E(d.remark)}</div>`;
+  h += `</div><div class="rc-sign"><div>Class Teacher</div><div>Principal</div><div>Parent&rsquo;s Signature</div>${d.pass == null ? "" : `<div class="rc-stamp ${d.pass ? "" : "fail"}">${d.pass ? "PASS" : "FAIL"}</div>`}</div>`;
+  h += `<div class="rc-foot"><b>For complaints:</b> Mr. Khalil Zia — 0301-1114148 &nbsp;|&nbsp; Shahbaz Qamar — 0300-6198301</div></div>`;
+  return h;
+}
+/* Result: grade aur hisaab (app aur v.html dono mein) */
+function resGrade(p){ return p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : p >= 40 ? "E" : "F"; }
+function resCalc(subs, passPct){
+  /* sirf wohi subjects ginein jin ka test hua (number ya "A" likha ho); khaali subject total mein nahi */
+  let tot = 0, max = 0; subs.forEach(([, m, t]) => { if (m === "" || m == null) return; max += Number(t) || 0; if (m !== "A") tot += Number(m) || 0; });
+  const pct = max ? Math.round(tot / max * 1000) / 10 : 0;
+  return {tot, max, pct, grade: resGrade(pct), pass: pct >= (Number(passPct) || 40)};
+}
+const finalPct = (test, att) => Math.round((test * 0.75 + att * 0.25) * 10) / 10;   /* weightage: result 75%, haazri 25% */
+const ordn = n => { n = parseInt(n, 10); const t = n % 100; return n + (t >= 11 && t <= 13 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th")); };
+/* Chhota data (link ke liye) -> poora design spec */
+function specFromData(x){
+  const a = x.d;
+  if (x.k === "mr"){
+    const [mon, cls, name, father, roll, days, present, absent, exam, subs, pos, count, passPct, remark] = a;
+    const has = exam && subs && subs.length, R = has ? resCalc(subs, passPct) : null, att = days ? Math.round(present / days * 100) : null;
+    const tiles = [];
+    if (has) tiles.push(["Marks", `${R.tot}/${R.max}`, "", ""], ["Percentage", R.pct + "%", "", R.pass ? "good" : "bad"], ["Grade", R.grade, "", ""], ["Position", pos ? ordn(pos) : "—", pos ? `out of ${count}` : "", "gold"]);
+    if (att != null) tiles.push(["Attendance", att + "%", `${present} of ${days} days`, att < 75 ? "bad" : "good"]);
+    const fin = has && att != null ? finalPct(R.pct, att) : null;   /* Final = test 75% + haazri 25% */
+    return {k: "card", title: "Monthly Progress Report", final: fin == null ? null : [fin, resGrade(fin), pos ? ordn(pos) : "", count], tag: String(mon).toUpperCase(), info: [["Student", name], ["Father", father], ["Month", mon], ["Test", has ? exam : "No test"]],
+      tiles: [], subs: has ? subs : [], subsTitle: has ? exam : "", tot: R ? R.tot : "", max: R ? R.max : "", pct: R ? R.pct : "", grade: R ? R.grade : "",
+      att: days ? [days, present, absent, att] : null, remark, pass: has ? R.pass : null};
+  }
+  if (x.k === "res"){
+    const [exam, cls, name, father, roll, subs, pos, count, passPct] = a, R = resCalc(subs, passPct);
+    return {k: "card", title: "Result Card", tag: String(exam).toUpperCase(), info: [["Student", name], ["Father", father], ["Class", cls], ["Roll No", roll]],
+      tiles: [["Marks", `${R.tot}/${R.max}`, "", ""], ["Percentage", R.pct + "%", "", R.pass ? "good" : "bad"], ["Grade", R.grade, "", ""], ["Position", pos ? ordn(pos) : "—", pos ? `out of ${count}` : "", "gold"]],
+      subs, tot: R.tot, max: R.max, pct: R.pct, grade: R.grade, pass: R.pass};
+  }
+  if (x.k === "v"){
+    const [name, father, cls, vno, mon, yr, tu, pv, pf, late, lday, due, total] = a;
+    return {k: "v", s: "Fee Payment Voucher", c: "— " + (x.c || "STUDENT COPY") + " —", m: `${mon} ${yr} FEE VOUCHER`,
+      r: [["Student Name", name], ["Father’s Name", father], ["Class", cls], ["Voucher No", vno], ["FEE DETAILS", "", "s"],
+        ["Tuition Fee", money(tu)], [pv < 0 ? "Advance Paid" : "Previous Balance", money(pv), "p"], ["Paper Fund", money(pf)],
+        [`Late Fee (after ${lday})`, late ? money(late) : "Rs. ________"], ["Due Date", due], ["TOTAL PAYABLE", money(total), "t"]],
+      f: [["Parent/Guardian Signature: _________________"], ["Accountant: _________", "Date: ______", "Stamp: ______"]],
+      n: [["w", `**NOTE:** Last date for fee submission is **${due}**. Fee submitted after this date will be charged a **Fine**.`], ["i", COMPLAINTS]]};
+  }
+  const [no, mbar, name, father, cls, date, forT, pv, tu, pf, late, due, amt, after, by, items, kids] = a;
+  const multi = kids && kids.length > 1;
+  const r = multi ? [["Father’s Name", father], ["Children", kids.length], ["Date", date]] : [["Student Name", name], ["Father’s Name", father], ["Class", cls], ["Date", date]];
+  r.push([items && items.length ? "BOOK DETAILS" : "PAYMENT DETAILS", "", "s"]);
+  if (items && items.length){
+    if (multi) kids.forEach(([kn, kc], k) => { r.push([`${kn} · ${kc}`.toUpperCase(), "", "s"]); items.filter(it => (it[3] || 0) === k).forEach(([n, q, pr]) => r.push([q > 1 ? `${n} × ${q}` : n, money(q * pr)])); });
+    else items.forEach(([n, q, pr]) => r.push([q > 1 ? `${n} × ${q}` : n, money(q * pr)]));
+  }
+  else if (forT) r.push(["For", forT]);
+  else [[pv < 0 ? "Advance Paid" : "Previous Balance", pv], ["Tuition Fee", tu], ["Paper Fund", pf], ["Late Fee", late]].forEach(([l, v]) => { if (v) r.push([l, money(v)]); });
+  if (!(forT && !after)) r.push([forT === "Books dues" ? "Dues before" : items && items.length && forT ? "Total" : "Total Due", money(due)]);
+  r.push(["AMOUNT RECEIVED", money(amt), "t"]);
+  if (!(forT && !after)) r.push([items && items.length && forT ? "Remaining (Books Dues)" : "Remaining Balance", money(after), "p"]);
+  return {k: "r", s: items && items.length ? "Books Slip" : "Fee Receipt", c: (items && items.length ? "SLIP # " : "RECEIPT # ") + no, m: mbar, r, f: [["Received by: " + (by || "____________")]], st: after ? (amt ? "PART PAID" : "UNPAID") : "PAID", n: [["i", COMPLAINTS]]};
+}
+
+let spec = null;
+try{
+  const h = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+  const data = JSON.parse(decodeURIComponent(escape(atob(h))));
+  spec = data && data.d ? specFromData(data) : null;
+}catch(e){}
+if (spec && (spec.r || spec.k === "card")){
+  document.title = (spec.s || "Fee Receipt") + " · Arbaz Public School";
+  document.getElementById("doc").innerHTML = specHTML(spec);
+  if (spec.k === "card") document.querySelector(".wrap").classList.add("wide");
+  document.getElementById("bar").hidden = false;
+} else {
+  document.getElementById("doc").innerHTML = '<div class="msg"><b>Arbaz Public School</b><br>This link is incomplete. Please open the full link from the WhatsApp message.</div>';
+}
+window.addEventListener("hashchange", () => location.reload());
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+document.getElementById("dl").addEventListener("click", async () => {
+  const b = document.getElementById("dl"); b.disabled = true; b.textContent = "Preparing…";
+  try{
+    if (!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+    const el = document.querySelector("#doc > div");
+    const cv = await html2canvas(el, {scale: 3, backgroundColor: "#fff", logging: false});
+    const name = String(spec.s || "Receipt").replace(/\s+/g, "_") + "_" + String(spec.k === "card" ? ((spec.info || [])[0] || [])[1] || "" : (spec.r[0] || [])[1] || "").replace(/[^A-Za-z0-9]+/g, "_") + ".png";
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const file = new File([blob], name, {type: "image/png"});
+    if (navigator.canShare && navigator.canShare({files: [file]})){ try{ await navigator.share({files: [file]}); return; }catch(e){ if (e && e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ alert("Could not create the image. Please use Print / PDF."); }
+  finally{ b.disabled = false; b.textContent = "Download Image"; }
+});
+</script>
+</body>
+</html>
