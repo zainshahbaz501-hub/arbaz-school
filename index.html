@@ -150,6 +150,10 @@ body.tch #rs-class{display:none;}
 .acc-panel .yes h4{color:var(--good);} .acc-panel .no h4{color:var(--bad);}
 .acc-panel .acc-t{grid-column:1/-1;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;}
 @media (max-width:600px){ .acc-panel{grid-template-columns:1fr;} }
+.pf-other{margin:12px 0 4px;border:1px solid var(--bad);background:var(--bad-soft);border-radius:12px;padding:10px 14px;}
+.pf-other .po-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14px;}
+.pf-other .po-row + .po-row{border-top:1px dashed var(--line);}
+.pf-other .po-tot{font-weight:700;font-size:15px;}
 .tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
 .tl-card{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;width:100%;}
 .tl-card:hover{border-color:var(--brand);}
@@ -1480,6 +1484,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
         <div><span>Balance</span><b id="pf-bal">—</b></div>
         <div><span>This month</span><b id="pf-status">—</b></div>
       </div>
+      <div class="pf-other" id="pf-other" hidden></div>
       <div class="actions">
         <button class="btn good" id="pf-collect"><svg><use href="#i-cash"/></svg>Collect Fee</button>
         <button class="btn" id="pf-books" data-sell="">Sell Books</button>
@@ -2332,7 +2337,7 @@ async function openProfile(id){
   try{
     const snap = await col("payments").where("sid", "==", id).get();
     if (profileId !== id) return;
-    profileHist = snap.docs.map(d => { const x = d.data() || {}; return {id: d.id, month: String(x.month||""), amount: Number(x.amount)||0, after: Number(x.after)||0, date: String(x.date||""), at: String(x.at||""), receipt: String(x.receipt||""), type: String(x.type||"fee"), parts: x.parts && typeof x.parts === "object" ? x.parts : {}}; })
+    profileHist = snap.docs.map(mapPay)
       .sort((a,b) => b.at.localeCompare(a.at));
   }catch(e){ profileHist = []; }
   renderProfile();
@@ -2387,6 +2392,12 @@ function renderProfile(){
   $("pf-fee").textContent = money(s.tuition);
   $("pf-bal").innerHTML = `<span class="${s.prevBalance > 0 ? "red" : ""}">${money(s.prevBalance)}</span>`;
   $("pf-status").innerHTML = statusPill(s);
+  /* fee ke ilawa jo baqi hai (abhi: udhaar books) */
+  const bkDue = profileHist ? Math.max(0, profileHist.filter(p => p.type === "books" && !p.imported).reduce((a, p) => a + bkTotal(p) - p.amount, 0)) : 0, feeDue = Math.max(0, dueNow(s));
+  $("pf-other").hidden = !bkDue;
+  if (bkDue) $("pf-other").innerHTML = `<div class="po-row"><span>Fee due</span><b>${money(feeDue)}</b></div>
+    <div class="po-row"><span>Books (on credit)</span><span style="display:flex;gap:8px;align-items:center"><b class="red">${money(bkDue)}</b><button class="btn sm good" type="button" data-bd-rcv="${esc(s.id)}">Receive</button></span></div>
+    <div class="po-row po-tot"><span>Total to pay</span><span class="red">${money(feeDue + bkDue)}</span></div>`;
   const dm = dueByMonth(s, profileHist), pend = dm.rows.filter(r => r.due > 0);
   $("pf-months").innerHTML = (dm.extra ? `<tr class="row"><td><b>Earlier balance</b></td><td class="r money">—</td><td class="r money">—</td><td class="r money red">${money(dm.extra)}</td></tr>` : "")
     + dm.rows.map(r => `<tr class="row"><td><b>${esc(dueLabel(r.k))}</b></td><td class="r money">${money(r.fee)}</td><td class="r money ${r.paid ? "pos" : "zero"}">${money(r.paid)}</td><td class="r money ${r.due ? "red" : "zero"}">${money(r.due)}</td></tr>`).join("")
@@ -3495,7 +3506,8 @@ $("bk-search").addEventListener("input", debounce(() => renderBooks(true)));
 $("bk-sold-q").addEventListener("input", debounce(() => renderBooks(true)));
 $("bk-sold-m").addEventListener("change", () => renderBooks(true));
 let bdSid = null;
-const bkDueOf = sid => salesPool().filter(x => !x.imported && x.sid === sid).reduce((a, x) => a + bkTotal(x) - x.amount, 0);
+/* udhaar books: profile khula ho to us bache ki poori history se (Books page load na bhi ho) */
+const bkDueOf = sid => (sid === profileId && profileHist ? profileHist.filter(x => x.type === "books" && !x.imported) : salesPool().filter(x => !x.imported && x.sid === sid)).reduce((a, x) => a + bkTotal(x) - x.amount, 0);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-bd-rcv]"); if (!b || !canCollect) return;
   const s = byId(b.dataset.bdRcv); if (!s) return; bdSid = s.id; newFormId("bd");
@@ -3517,6 +3529,7 @@ $("bd-form").addEventListener("submit", async e => {
     audit("Books dues received", `${s.name} (${s.cls})`, `${money(amt)} · Slip #${receipt} · Dues ${money(due)} → ${money(due - amt)}`);
     const d = Object.assign({id: ref.id}, pay);
     if (!payments.some(x => x.id === d.id)) payments.unshift(d); if (!bkSales.some(x => x.id === d.id)) bkSales.unshift(d);
+    if (profileHist && s.id === profileId && !profileHist.some(x => x.id === d.id)) profileHist.unshift(mapPay({id: d.id, data: () => pay}));
     toast(`${money(amt)} received · Books dues left ${money(due - amt)}` + queuedNote(res), 4000); reportCache = null;
     openReceipt(d.id, d);
   }catch(err){ $("bd-error").textContent = String(err && err.code).includes("permission") ? "Not saved: the Firebase rules need to be updated." : "Could not save. Check your internet connection."; $("bd-error").hidden = false; }
@@ -5081,7 +5094,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v106";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v107";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
