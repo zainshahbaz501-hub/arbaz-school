@@ -1189,7 +1189,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <div style="padding:12px 18px;border-top:1px solid var(--line)">
               <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="po-autofee" style="margin-top:3px"> <span><b style="color:var(--bad)">Automatic red fee alert</b><br><span class="muted">Every student with unpaid fee gets a red &ldquo;Fee pending: Rs &hellip;&rdquo; alert on the portal. It goes away by itself when the fee is paid.</span></span></label>
             </div>
-            <p class="help" id="po-note" style="margin:0 18px 14px">Portals update automatically when you (owner/admin) open the app, at most every 3 hours, and right away after you collect a fee or waive a fee for that student.</p>
+            <p class="help" id="po-note" style="margin:0 18px 14px">Portals update automatically while you (owner/admin) have the app open: new receipts every 30 minutes, everything once a day, and right away after you collect a fee or waive a fee for that student.</p>
             <div class="list" id="po-list" hidden style="max-height:420px;overflow:auto"></div>
           </div>
           <div class="card" id="pb-card" style="margin-top:16px">
@@ -4729,8 +4729,35 @@ async function portalSyncAll(manual){
   try{ const n = await portalWrite(list, await portalCtx(null, null)); try{ localStorage.setItem("abz_portal_at", String(Date.now())); }catch(e){} if (manual) toast(`${n} portals updated`); return n; }
   catch(e){ if (manual) notice("err", String(e && e.code).includes("permission") ? "Portal not saved: the Firebase rules need to be updated." : "Could not update portals."); return 0; }
 }
-/* owner/admin app khulne par: 3 ghante mein aik dafa sab portals taaza */
-setInterval(() => { if (!isAdmin() || !loaded) return; let last = 0; try{ last = Number(localStorage.getItem("abz_portal_at") || 0); }catch(e){} if (Date.now() - last > 3 * 3600000){ try{ localStorage.setItem("abz_portal_at", String(Date.now())); }catch(e){} portalSyncAll(false); } }, 30000);
+/* owner/admin app khulne par: poore portals din mein aik dafa (saari raseedein parhna mehnga hai: muft had 50,000 reads);
+   beech mein har 30 minute sirf un bachon ke portal jin ki nayi raseed aayi (thore reads) */
+const lsGet = k => { try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } }, lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+async function portalSyncNew(){
+  const since = lsGet("abz_portal_inc") || new Date(Number(lsGet("abz_portal_at") || Date.now())).toISOString(), now = new Date().toISOString();
+  try{
+    const snap = await col("payments").where("at", ">", since).get();
+    const sids = [...new Set(snap.docs.map(d => String((d.data() || {}).sid || "")).filter(Boolean))].filter(id => { const st = byId(id); return st && st.portal; });
+    const byCls = {}; sids.forEach(id => { const st = byId(id); (byCls[clsKey(st)] = byCls[clsKey(st)] || []).push(st); });
+    for (const [c, list] of Object.entries(byCls)){
+      for (let i = 0; i < list.length; i += 30){
+        const part = list.slice(i, i + 30), ids = part.map(x => x.id);
+        const [ps, as, rs] = await Promise.all([col("payments").where("sid", "in", ids).get(), col("attendance").where("cls", "==", c).get(), col("results").where("cls", "==", c).get()]);
+        const pays = {}; ps.docs.map(mapPay).forEach(p => { (pays[p.sid] = pays[p.sid] || []).push(p); }); Object.values(pays).forEach(l => l.sort((a, b) => b.at.localeCompare(a.at)));
+        const att = {[c]: as.docs.map(d => d.data() || {})}, res = {[c]: rs.docs.map(d => d.data() || {})};
+        part.forEach(x => { att[x.cls] = att[c]; res[x.cls] = res[c]; });
+        await portalWrite(part, {pays, att, res});
+      }
+    }
+    lsSet("abz_portal_inc", now);
+  }catch(e){}
+}
+setInterval(() => {
+  if (!isAdmin() || !loaded) return;
+  const last = Number(lsGet("abz_portal_at") || 0);
+  if (Date.now() - last > 24 * 3600000){ lsSet("abz_portal_at", String(Date.now())); lsSet("abz_portal_inc", new Date().toISOString()); portalSyncAll(false); return; }
+  const tried = Number(lsGet("abz_portal_try") || 0);   /* koshish bhi 30 minute mein aik dafa (fail ho to baar baar nahi) */
+  if (Date.now() - tried > 30 * 60000){ lsSet("abz_portal_try", String(Date.now())); portalSyncNew(); }
+}, 30000);
 function portalMsg(s){
   return `Assalam o Alaikum,\n\nRespected Parent, this is the personal page of *${s.name}* (${s.cls}) at Arbaz Public School.\n\nHere you can see anytime: fee paid, dues, receipts, attendance and results.\n${portalUrl(s.portal)}\n\nPlease save this link. Do not share it with others.\nThank you.\nArbaz Public School`;
 }
@@ -5378,7 +5405,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v127";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v128";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
