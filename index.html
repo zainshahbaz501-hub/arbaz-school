@@ -2613,10 +2613,13 @@ $("pm-fees").addEventListener("change", renderPromote);
 $("pm-all").addEventListener("change", () => { promo.rows.forEach(x => { if (x.to) x.on = $("pm-all").checked; }); renderPromote(); });
 $("pm-rows").addEventListener("change", e => { const i = e.target.dataset.pm; if (i == null) return; promo.rows[i].on = e.target.checked; renderPromote(); });
 $("pm-fee-rows").addEventListener("change", e => { const c = e.target.dataset.pmFee; if (!c) return; promo.fees[c] = Math.max(0, Math.round(Number(e.target.value) || 0)); renderPromote(); });
+const BK_EXTRA = ["exams", "results", "attendance", "books", "waivers", "staff"];
 async function downloadBackup(){
   const [st, pay, mon, tch, exp] = await Promise.all(["students","payments","months","teachers","expenses"].map(c => db.collection(c).get()));
   let drw = []; try{ drw = (await db.collection("draws").get()).docs.map(plain); }catch(e){}
-  const out = {app: "arbaz-fees", version: 2, exportedAt: new Date().toISOString(), students: st.docs.map(plain), payments: pay.docs.map(plain), months: mon.docs.map(plain), teachers: tch.docs.map(plain), expenses: exp.docs.map(plain), draws: drw};
+  /* poori app dobara banane ke liye baaqi cheezen bhi (haazri, results, kitabein, maafi, staff) */
+  const extra = {}; for (const c of BK_EXTRA){ try{ extra[c] = (await db.collection(c).get()).docs.map(plain); }catch(e){ extra[c] = []; } }
+  const out = Object.assign({app: "arbaz-fees", version: 3, exportedAt: new Date().toISOString(), students: st.docs.map(plain), payments: pay.docs.map(plain), months: mon.docs.map(plain), teachers: tch.docs.map(plain), expenses: exp.docs.map(plain), draws: drw}, extra);
   saveFile(`Arbaz_Backup_${todayISO()}.json`, JSON.stringify(out));
   return out;
 }
@@ -5255,7 +5258,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v119";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v120";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
@@ -5337,7 +5340,9 @@ $("backup-file").addEventListener("change", async e => {
   const arr = k => Array.isArray(data[k]) ? data[k] : [];
   const pays = arr("payments"), mons = arr("months"), tchs = arr("teachers"), exps = arr("expenses"), drws = arr("draws");
   const full = data.fullReplace === true, merge = data.merge === true;
-  const what = `${data.students.length} students, ${pays.length} receipts, ${tchs.length} teachers, ${exps.length} expenses` + (drws.length ? ` and ${drws.length} partner entries` : "");
+  const ext = {}; BK_EXTRA.forEach(c => { ext[c] = arr(c); }); ext.staff = ext.staff.filter(x => String(x.id || "").toLowerCase() !== String(ownerEmail || "").toLowerCase());
+  const nExt = BK_EXTRA.reduce((a, c) => a + ext[c].length, 0);
+  const what = `${data.students.length} students, ${pays.length} receipts, ${tchs.length} teachers, ${exps.length} expenses` + (drws.length ? `, ${drws.length} partner entries` : "") + (nExt ? ` and ${nExt} other records (attendance, results, books, staff…)` : "");
   const ok = merge ? await confirmBox("Merge records?", `Additional data (such as monthly fee records) will be merged into ${data.students.length} student records. Balances and fees will not change.`, "Yes, merge")
     : await confirmBox("Import data?", full
     ? `ALL current data (students, receipts, expenses) will be deleted and replaced with: ${what}. Continue?`
@@ -5356,9 +5361,10 @@ $("backup-file").addEventListener("change", async e => {
     }catch(err){ $("backup-status").textContent = "Could not remove old data. Only the Owner/Admin can do this."; return; }
   }
   const ops = [];
-  const add = (c, x) => { const id = String(x.id || ""); if (!/^[A-Za-z0-9_\-]{1,120}$/.test(id)) return; const d = Object.assign({}, x); delete d.id; ops.push([c, id, d]); };
+  const add = (c, x) => { const id = String(x.id || ""); if (!(c === "staff" ? /^[^\/\s]{3,200}$/ : /^[A-Za-z0-9_\-]{1,120}$/).test(id)) return; const d = Object.assign({}, x); delete d.id; ops.push([c, id, d]); };
   data.students.forEach(x => add("students", x)); pays.forEach(x => add("payments", x)); mons.forEach(x => add("months", x));
   tchs.forEach(x => add("teachers", x)); exps.forEach(x => add("expenses", x)); drws.forEach(x => add("draws", x));
+  if (!merge) BK_EXTRA.forEach(c => ext[c].forEach(x => add(c, x)));
   try{
     for (let i = 0; i < ops.length; i += 400){
       const b = db.batch();
