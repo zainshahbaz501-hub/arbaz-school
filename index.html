@@ -5194,7 +5194,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v112";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v113";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
@@ -5367,7 +5367,10 @@ async function checkAccess(u){
     ownerEmail = String(own.data().email || "");
     let r = null;
     if (ownerEmail === email) r = "owner";
-    else { const sd = await db.collection("staff").doc(email).get(); if (sd.exists){ r = String(sd.data().role || "viewer"); tClasses = Array.isArray(sd.data().classes) ? sd.data().classes.map(String) : []; tAssign = teacherAssign(sd.data()); tAtt = teacherAtt(sd.data()); tMR = sd.data().mreport === true; } }
+    else { let sd = await db.collection("staff").doc(email).get();
+      /* phone ki purani yaad (cache) mein "entry nahi" ho sakti hai: seedha server se dobara poochho */
+      if (!sd.exists || sd.metadata.fromCache){ try{ sd = await db.collection("staff").doc(email).get({source: "server"}); }catch(e2){ if (!sd.exists) throw e2; } }
+      if (sd.exists){ r = String(sd.data().role || "viewer"); tClasses = Array.isArray(sd.data().classes) ? sd.data().classes.map(String) : []; tAssign = teacherAssign(sd.data()); tAtt = teacherAtt(sd.data()); tMR = sd.data().mreport === true; } }
     if (!r){ lastAuthErr = "no staff entry for this email"; authScreen("denied"); return; }
     enterApp(r, u.displayName || email);
   }catch(err){
