@@ -540,7 +540,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
       <a href="#mreport" data-view="mreport" class="tch-mr" hidden><svg class="i"><use href="#i-voucher"/></svg>Monthly Report</a>
       <a href="#other" data-view="other"><svg class="i"><use href="#i-grid"/></svg>Other</a>
     </nav>
-    <div class="side-foot"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span></div>
+    <div class="side-foot"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span><span id="side-ver" style="margin-left:auto;opacity:.6;font-size:11px"></span></div>
   </aside>
 
   <div class="mainwrap">
@@ -5202,7 +5202,8 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v114";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v115";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
@@ -5337,6 +5338,7 @@ function authScreen(state){
     linkoff: `<p>Login by link is not switched on yet.</p><p style="font-size:13px">Please ask the school admin to switch on &ldquo;Anonymous&rdquo; sign-in in Firebase.</p><button class="btn primary" data-auth="retry">Try again</button>`,
     error: `<p>Could not connect. Check your internet connection and try again.</p>${lastAuthErr ? `<p style="font-size:12px;opacity:.7">(${esc(lastAuthErr)})</p>` : ""}<button class="btn primary" data-auth="retry">Try again</button>${out}`
   }[state] || "";
+  if (APP_VER !== "dev" && state !== "loading") b.insertAdjacentHTML("beforeend", `<p class="muted" style="font-size:11px;margin-top:14px;opacity:.7">App version ${esc(APP_VER)}</p>`);
 }
 $("auth-body").addEventListener("click", async e => {
   const t = e.target.closest("[data-auth]"); if (!t) return;

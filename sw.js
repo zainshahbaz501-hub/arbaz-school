@@ -1,5 +1,5 @@
 // App: internet ho to hamesha naya version (network-first, 4 s tak), internet na ho to phone mein save version.
-const CACHE = "aps-fees-v114";
+const CACHE = "aps-fees-v115";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./firebase-config.js", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil(
