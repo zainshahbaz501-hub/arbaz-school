@@ -5059,7 +5059,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v104";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v105";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
@@ -5121,12 +5121,15 @@ $("staff-rows").addEventListener("click", async e => {
   catch(err){ notice("err", "Could not remove access."); }
 });
 const plain = d => { const x = Object.assign({}, d.data()); x.id = d.id; return x; };
+let backupUrl = "";
 $("backup-download").addEventListener("click", async () => {
-  $("backup-status").textContent = "Preparing backup…";
+  if (backupUrl){ URL.revokeObjectURL(backupUrl); backupUrl = ""; }
+  $("backup-status").textContent = "Preparing backup… (this can take up to a minute)";
   try{
-    const out = await downloadBackup();
-    $("backup-status").textContent = `Backup contains ${out.students.length} students and ${out.payments.length} receipts.`;
-  }catch(e){ $("backup-status").textContent = "Could not create backup. Check your internet connection."; }
+    const out = await downloadBackup(), fn = `Arbaz_Backup_${todayISO()}.json`;
+    backupUrl = URL.createObjectURL(new Blob([JSON.stringify(out)], {type: "application/json"}));
+    $("backup-status").innerHTML = `<b>Backup ready:</b> ${out.students.length} students, ${out.payments.length} receipts.<br>File name: <b>${esc(fn)}</b>, saved in your <b>Downloads</b> folder (press <b>Ctrl + J</b> in Chrome to see it).<br>Not there? <a href="${backupUrl}" download="${esc(fn)}">Click here to save the file again</a>.`;
+  }catch(e){ $("backup-status").textContent = "Could not create backup (" + String((e && (e.code || e.message)) || "error").slice(0, 60) + "). Check your internet connection and try again."; }
 });
 $("backup-file").addEventListener("change", async e => {
   if (!needOnline()){ e.target.value = ""; return; }
