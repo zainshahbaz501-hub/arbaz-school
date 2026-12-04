@@ -510,7 +510,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
       <a href="#report" data-view="report"><svg class="i"><use href="#i-chart"/></svg>Reports</a>
       <a href="#upload" data-view="upload"><svg class="i"><use href="#i-upload"/></svg>Bulk Update</a>
       <a href="#partners" data-view="partners" id="nav-partners" hidden><svg class="i"><use href="#i-hand"/></svg>Partners</a>
-      <a href="#books" data-view="books"><svg class="i"><use href="#i-book"/></svg>Books</a>
+      <a href="#books" data-view="books"><svg class="i"><use href="#i-book"/></svg>Books &amp; Items</a>
       <a href="#history" data-view="history" id="nav-history" hidden><svg class="i"><use href="#i-clock"/></svg>History</a>
       <a href="#settings" data-view="settings" id="nav-settings" hidden><svg class="i"><use href="#i-gear"/></svg>Settings &amp; Staff</a>
       <a href="#attendance" data-view="attendance" class="tch-nav" hidden><svg class="i"><use href="#i-check"/></svg>Attendance</a>
@@ -909,11 +909,11 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
         <!-- SETTINGS -->
         <section id="view-books" class="page" hidden>
           <div class="page-head">
-            <div><h1>Books</h1><p>Sell books to students with a computerized slip. Every sale is recorded.</p></div>
+            <div><h1>Books &amp; Items</h1><p>Sell books, uniform, stationery and other items with a computerized slip. Every sale is recorded.</p></div>
             <div class="actions"><button class="btn" id="bk-csv"><svg><use href="#i-down"/></svg>Excel</button><button class="btn primary" id="add-book"><svg><use href="#i-plus"/></svg>Add Book</button></div>
           </div>
           <div class="card" id="bk-sell-card">
-            <div class="card-head"><h2>Sell Books</h2></div>
+            <div class="card-head"><div><h2>Sell Items</h2><span class="muted" style="font-size:12.5px">Books, uniform, stationery or any other item</span></div></div>
             <div class="collect-search"><label class="search"><svg><use href="#i-search"/></svg><input class="input" id="bk-search" type="search" placeholder="Search student or father name…" aria-label="Search student"></label></div>
             <div class="results" id="bk-results" hidden></div>
           </div>
@@ -922,8 +922,8 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
               <div class="actions"><label class="search"><svg><use href="#i-search"/></svg><input class="input" id="bk-sold-q" type="search" placeholder="Search name or slip…" aria-label="Search sales"></label>
               <select class="select" id="bk-sold-m" aria-label="Month"><option value="">All months</option></select></div></div>
             <p class="help" id="bk-sold-sum" style="margin:0 18px 10px"></p>
-            <div class="table-wrap"><table class="t" style="min-width:680px"><thead><tr><th>Date</th><th>Slip #</th><th>Student(s)</th><th>Books</th><th class="r">Amount</th><th></th></tr></thead><tbody id="bk-sold-rows"></tbody></table></div>
-            <div class="empty" id="bk-sold-empty" hidden><b>No books sales yet</b>Search a student above and click &ldquo;Sell Books&rdquo;.</div>
+            <div class="table-wrap"><table class="t" style="min-width:680px"><thead><tr><th>Date</th><th>Slip #</th><th>Student(s)</th><th>Items</th><th class="r">Amount</th><th></th></tr></thead><tbody id="bk-sold-rows"></tbody></table></div>
+            <div class="empty" id="bk-sold-empty" hidden><b>No sales yet</b>Search a student above and click &ldquo;Sell Items&rdquo;.</div>
           </div>
           <div class="card">
             <div class="card-head"><div><h2>2. Cost</h2><span class="muted" style="font-size:12.5px">Money spent on buying books (also shown in Expenses &amp; Salaries)</span></div><button class="btn primary" id="bk-buy"><svg><use href="#i-plus"/></svg>Add Cost</button></div>
@@ -1258,7 +1258,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
     <a href="#report"><svg class="i"><use href="#i-chart"/></svg>Reports</a>
     <a href="#upload"><svg class="i"><use href="#i-upload"/></svg>Bulk Update</a>
     <a href="#partners" id="more-partners" hidden><svg class="i"><use href="#i-hand"/></svg>Partners</a>
-    <a href="#books"><svg class="i"><use href="#i-book"/></svg>Books</a>
+    <a href="#books"><svg class="i"><use href="#i-book"/></svg>Books &amp; Items</a>
     <a href="#history" id="more-history" hidden><svg class="i"><use href="#i-clock"/></svg>History</a>
     <a href="#settings" id="more-settings" hidden><svg class="i"><use href="#i-gear"/></svg>Settings &amp; Staff</a>
     <a href="#other"><svg class="i"><use href="#i-grid"/></svg>Other</a>
@@ -1364,11 +1364,11 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
 </div>
 <div class="overlay" id="sell-modal" hidden>
   <form class="card modal" id="sell-form" autocomplete="off" style="max-width:640px">
-    <div class="card-head"><div><h2>Sell Books</h2><span class="muted" id="sl-who"></span></div><button type="button" class="btn sm" data-close="sell-modal">Close</button></div>
+    <div class="card-head"><div><h2>Sell Items</h2><span class="muted" style="display:block;font-size:12px">Books, uniform, stationery, any item</span><span class="muted" id="sl-who"></span></div><button type="button" class="btn sm" data-close="sell-modal">Close</button></div>
     <div class="card-body">
       <div id="sl-kids"></div>
       <div id="sl-sibs" class="actions" style="margin:4px 0 10px"></div>
-      <label class="search" style="max-width:none"><svg><use href="#i-search"/></svg><input class="input" id="sl-add" type="search" placeholder="Add another child (brother/sister): search name…" aria-label="Add another child"></label>
+      <label class="search" style="max-width:none;flex:none"><svg><use href="#i-search"/></svg><input class="input" id="sl-add" type="search" placeholder="Add another child (brother/sister): search name…" aria-label="Add another child"></label>
       <div class="results" id="sl-add-results" hidden style="max-height:200px"></div>
       <div class="breakdown" style="margin-top:12px"><div><span><b>Total</b> <span class="muted" id="sl-count"></span></span><b class="money" id="sl-total">Rs. 0</b></div></div>
       <div class="row2" style="margin-top:10px;align-items:end">
@@ -1487,7 +1487,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
       <div class="pf-other" id="pf-other" hidden></div>
       <div class="actions">
         <button class="btn good" id="pf-collect"><svg><use href="#i-cash"/></svg>Collect Fee</button>
-        <button class="btn" id="pf-books" data-sell="">Sell Books</button>
+        <button class="btn" id="pf-books" data-sell="">Sell Items</button>
         <button class="btn" id="pf-edit">Edit</button>
         <button class="btn" id="pf-waive" type="button">Waive (Maaf)</button>
         <button class="btn wa" id="pf-wa">Send Voucher on WhatsApp</button>
@@ -1517,7 +1517,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
     <div class="card-head"><div class="cm-head"><div class="avatar" id="cm-av">A</div><div><h2 id="cm-name">Collect Fee</h2><span class="muted" id="cm-who"></span></div></div><button type="button" class="btn sm" data-close="collect-modal">Close</button></div>
     <div class="card-body">
       <div class="cm-types" id="cm-types"></div>
-      <div class="field" hidden><label for="cm-type">Payment for</label><select class="select" id="cm-type"><option value="fee">Monthly fee</option><option value="paper">Paper fund</option><option value="register">Register</option><option value="books">Books</option><option value="admission">Admission fee</option><option value="other">Other</option></select></div>
+      <div class="field" hidden><label for="cm-type">Payment for</label><select class="select" id="cm-type"><option value="fee">Monthly fee</option><option value="paper">Paper fund</option><option value="register">Register</option><option value="books">Books &amp; items</option><option value="admission">Admission fee</option><option value="other">Other</option></select></div>
       <div class="cm-pending" id="cm-pending" hidden></div>
       <div class="breakdown" id="cm-breakdown"></div>
       <div class="field"><label for="cm-amount">Amount received (Rs)</label><input class="input big num" type="number" id="cm-amount" min="1" required></div>
@@ -1609,7 +1609,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
 
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
+const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books & Items", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
 const SCHOOL = "ARBAZ PUBLIC SCHOOL";
 const $ = id => document.getElementById(id);
 let db = null, canWrite = true, canCollect = true, loaded = false, me = null, role = null, synced = false, tClasses = [], tAssign = {}, tAtt = [];
@@ -1754,7 +1754,7 @@ async function shareImage(file, text, phone, what){
 }
 function receiptText(p, link){
   const bk = p.type === "books", what = bk ? "books slip" : "receipt";
-  const lines = ["Assalam o Alaikum,", "", `Respected Parent, thank you for ${bk ? "the payment for books" : "paying the fee"}. Your ${what} is ${link ? "below" : "attached"}.`, "", `*Arbaz Public School: ${bk ? "Books Slip" : "Fee Receipt"} #${p.receipt}*`, `Student: ${p.name}${p.cls ? " (" + p.cls + ")" : ""}`, `Date: ${fmtDate(p.date)}`,
+  const lines = ["Assalam o Alaikum,", "", `Respected Parent, thank you for ${bk ? "the payment for items" : "paying the fee"}. Your ${what} is ${link ? "below" : "attached"}.`, "", `*Arbaz Public School: ${bk ? "Sale Slip" : "Fee Receipt"} #${p.receipt}*`, `Student: ${p.name}${p.cls ? " (" + p.cls + ")" : ""}`, `Date: ${fmtDate(p.date)}`,
     `For: ${p.type && p.type !== "fee" ? (TYPE_TXT[p.type] || p.type) : monthName(p.month) + " fee"}`, `Amount received: ${money(p.amount)}`];
   if (!p.type || p.type === "fee") lines.push(`Remaining balance: ${money(p.after)}`);
   if (p.type === "books" && (!p.items || !p.items.length) && !p.imported){ lines[lines.findIndex(l => l.startsWith("For:"))] = "For: Books dues payment"; lines.push(`Remaining books dues: ${money(p.after || 0)}`); }
@@ -1776,7 +1776,7 @@ const initials = n => (String(n).trim()[0] || "?").toUpperCase();
 /* ---------- fee logic (per active month) ---------- */
 const isFee = p => p.type === "fee";
 const paysOf = sid => payments.filter(p => p.sid === sid && isFee(p));
-const TYPE_TXT = {income: "Other income", fee: "Monthly fee", paper: "Paper fund", register: "Register", books: "Books", admission: "Admission", recovery: "Opening balance", other: "Other"};
+const TYPE_TXT = {income: "Other income", fee: "Monthly fee", paper: "Paper fund", register: "Register", books: "Books & items", admission: "Admission", recovery: "Opening balance", other: "Other"};
 const typeChip = p => p.type === "fee" ? "" : `<span class="type-chip">${esc(TYPE_TXT[p.type] || p.type)}</span>`;
 const isClosed = () => !!monthDoc.closed;
 const monthPaperFund = () => Math.max(0, Number(monthDoc.paperFund) || 0);
@@ -2028,7 +2028,7 @@ function openCollect(id){
   closeAll(); $("collect-modal").hidden = false; applyWriteState();
   setTimeout(() => { $("cm-amount").focus(); $("cm-amount").select(); }, 30);
 }
-const CM_TYPES = [["fee", "Monthly fee"], ["paper", "Paper fund"], ["register", "Register"], ["books", "Books"], ["admission", "Admission"], ["other", "Other"]];
+const CM_TYPES = [["fee", "Monthly fee"], ["paper", "Paper fund"], ["register", "Register"], ["books", "Books & items"], ["admission", "Admission"], ["other", "Other"]];
 function fillCollect(){
   const s = byId(collectId); if (!s) return;
   const typ = $("cm-type").value;
@@ -2227,7 +2227,7 @@ function specFromData(x){
   if (!(forT && !after)) r.push([forT === "Books dues" ? "Dues before" : items && items.length && forT ? "Total" : "Total Due", money(due)]);
   r.push(["AMOUNT RECEIVED", money(amt), "t"]);
   if (!(forT && !after)) r.push([items && items.length && forT ? "Remaining (Books Dues)" : "Remaining Balance", money(after), "p"]);
-  return {k: "r", s: items && items.length ? "Books Slip" : "Fee Receipt", c: (items && items.length ? "SLIP # " : "RECEIPT # ") + no, m: mbar, r, f: [["Received by: " + (by || "____________")]], st: after ? (amt ? "PART PAID" : "UNPAID") : "PAID", n: [["i", COMPLAINTS]]};
+  return {k: "r", s: items && items.length ? "Sale Slip" : "Fee Receipt", c: (items && items.length ? "SLIP # " : "RECEIPT # ") + no, m: mbar, r, f: [["Received by: " + (by || "____________")]], st: after ? (amt ? "PART PAID" : "UNPAID") : "PAID", n: [["i", COMPLAINTS]]};
 }
 /* SHARED-DOC-END */
 /* sab mahinon ki books bikri: dekhe ja rahe mahine ka data live (payments) se, baqi load kiye hue (bkSales) se */
@@ -3497,7 +3497,7 @@ function renderBooks(fromLoad){
   if (q){
     const res = students.filter(s => matches(s, q, "")).slice(0, 8);
     box.hidden = false;
-    box.innerHTML = res.map(s => `<div class="list-item"><div class="name-cell"><b>${esc(s.name)}</b><span>${esc(s.cls)}${s.father ? " · " + esc(s.father) : ""}</span></div><button class="btn sm good" data-sell="${esc(s.id)}">Sell Books</button></div>`).join("")
+    box.innerHTML = res.map(s => `<div class="list-item"><div class="name-cell"><b>${esc(s.name)}</b><span>${esc(s.cls)}${s.father ? " · " + esc(s.father) : ""}</span></div><button class="btn sm good" data-sell="${esc(s.id)}">Sell Items</button></div>`).join("")
       || `<div class="empty"><b>No student found</b></div>`;
   } else { box.hidden = true; box.innerHTML = ""; }
   applyWriteState();
@@ -3611,7 +3611,7 @@ function renderSell(){
           <td class="r" style="width:76px"><input class="input num" type="number" min="1" value="${st.q}" data-sl-q="${esc(id)}|${esc(b.id)}" style="width:62px;text-align:right" aria-label="Quantity"></td></tr>`; }).join("")}
         <tr class="row"><td></td><td><input class="input" placeholder="Other item (type name)" value="${esc(sellX[id].n)}" data-sl-xn="${esc(id)}" aria-label="Other item name"></td>
           <td class="r"><input class="input num" type="number" min="0" placeholder="Amount" value="${esc(sellX[id].p)}" data-sl-xp="${esc(id)}" style="width:92px;text-align:right" aria-label="Other item amount"></td><td></td></tr>
-        </tbody></table></div>${list.length ? "" : `<p class="help" style="margin:6px 12px">No books in the list for ${esc(s.cls)}. Type the item and amount above${canWrite ? ", or add books on the Books page" : ""}.</p>`}</div>`; }).join("");
+        </tbody></table></div>${list.length ? "" : `<p class="help" style="margin:6px 12px">No items in the list for ${esc(s.cls)}. Type the item (book, uniform, stationery…) and its price above${canWrite ? ", or add items on the Books &amp; Items page" : ""}.</p>`}</div>`; }).join("");
   const sibs = siblingsOf(sellKids);
   $("sl-sibs").innerHTML = sibs.length ? `<span class="muted" style="font-size:13px">Same father's name${phonesKnown() ? " / phone" : ""} (tap to add):</span>` + sibs.map(s => `<button type="button" class="btn sm" data-sl-add="${esc(s.id)}">+ ${esc(s.name)} (${esc(s.cls)})</button>`).join("") : "";
   sellTotal();
@@ -3620,7 +3620,7 @@ function sellGroups(){   /* [{s, items}] */
   return sellKids.map(id => { const s = byId(id), items = [];
     booksFor(s).forEach(b => { const st = sellSel[id][b.id]; if (st && st.on){ const pr = canWrite ? Math.max(0, Math.round(Number(st.p) || 0)) : b.price; if (pr > 0) items.push({n: b.name, q: Math.max(1, Math.round(st.q || 1)), p: pr}); } });
     const x = sellX[id] || {}, xn = String(x.n || "").trim(), xp = Math.round(Number(x.p) || 0);
-    if (xp > 0) items.push({n: xn || "Books", q: 1, p: xp});
+    if (xp > 0) items.push({n: xn || "Item", q: 1, p: xp});
     return {s, items}; }).filter(g => g.s && g.items.length);
 }
 function sellTotal(){
@@ -3694,7 +3694,7 @@ $("sell-form").addEventListener("submit", async e => {
   finally{ $("sl-save").disabled = false; }
 });
 $("bk-csv").addEventListener("click", () => {
-  const rows = [csvLine(["Date", "Slip #", "Student", "Father", "Class", "Books", "Amount"])];
+  const rows = [csvLine(["Date", "Slip #", "Student", "Father", "Class", "Items", "Amount"])];
   const m = $("bk-sold-m").value;
   salesPool().filter(p => !p.imported && (!m || p.month === m)).sort((a, b) => a.at.localeCompare(b.at)).forEach(p => rows.push(csvLine([p.date, p.receipt, p.name, p.father, p.cls, p.items.map(i => i.n + (i.q > 1 ? " x" + i.q : "")).join("; "), p.amount])));
   saveFile(`Arbaz_Books_Sales_${m || "all"}.csv`, csv(rows));
@@ -5096,7 +5096,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v108";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v109";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],

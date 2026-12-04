@@ -196,7 +196,7 @@ function specFromData(x){
   if (!(forT && !after)) r.push([forT === "Books dues" ? "Dues before" : items && items.length && forT ? "Total" : "Total Due", money(due)]);
   r.push(["AMOUNT RECEIVED", money(amt), "t"]);
   if (!(forT && !after)) r.push([items && items.length && forT ? "Remaining (Books Dues)" : "Remaining Balance", money(after), "p"]);
-  return {k: "r", s: items && items.length ? "Books Slip" : "Fee Receipt", c: (items && items.length ? "SLIP # " : "RECEIPT # ") + no, m: mbar, r, f: [["Received by: " + (by || "____________")]], st: after ? (amt ? "PART PAID" : "UNPAID") : "PAID", n: [["i", COMPLAINTS]]};
+  return {k: "r", s: items && items.length ? "Sale Slip" : "Fee Receipt", c: (items && items.length ? "SLIP # " : "RECEIPT # ") + no, m: mbar, r, f: [["Received by: " + (by || "____________")]], st: after ? (amt ? "PART PAID" : "UNPAID") : "PAID", n: [["i", COMPLAINTS]]};
 }
 
 let spec = null;
