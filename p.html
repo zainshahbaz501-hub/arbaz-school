@@ -187,6 +187,7 @@ button.btn{border:1.5px solid #1d3a5c;font-family:inherit;cursor:pointer;}
   if (cached) show(cached, false);
   fetch(url, {cache: "no-store"}).then(r => {
     if (r.status === 404 || r.status === 403) throw new Error("gone");
+    if (r.status === 429) throw new Error("busy");
     if (!r.ok) throw new Error("net"); return r.json();
   }).then(j => Promise.all([noticeP, pnoteP]).then(([, pn]) => [j, pn])).then(([j, pn]) => {
     const d = JSON.parse(((j.fields || {}).json || {}).stringValue || "null"); if (!d) throw new Error("gone");
@@ -199,6 +200,7 @@ button.btn{border:1.5px solid #1d3a5c;font-family:inherit;cursor:pointer;}
     if (e.message === "gone"){ try{ localStorage.removeItem(cacheKey); }catch(x){}
       if (token && once("abz_pf_" + token, 864e5)){ const x = new Date(); ping("pfail/" + x.getUTCFullYear() + "-" + (x.getUTCMonth() + 1) + "-" + x.getUTCDate(), {last: {stringValue: token.slice(0, 60)}}); } fail("This link is not active any more.<br>Please contact the school for the new link."); }
     else if (cached) show(cached, true);
+    else if (e.message === "busy") fail("The school&rsquo;s system is very busy today.<br>Please try again tomorrow afternoon.");
     else fail("Could not load. Please check your internet and try again.");
   });
 })();
