@@ -240,6 +240,7 @@ body.nc #am-save-bar, body.nc #am-upload-btn, body.nc #am-tpl{display:none !impo
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+@media (max-width:1060px){ .stats .odd-last{grid-column:1/-1;} }
 .stat{padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
 .stat-label{font-size:12.5px;color:var(--muted);font-weight:500;}
 .stat-value{font-family:var(--f-display);font-size:24px;font-weight:800;letter-spacing:-.02em;}
@@ -269,6 +270,14 @@ table.t .c{text-align:center;}
 table.t tr.group td{background:var(--surface-2);font-weight:700;font-family:var(--f-display);font-size:13px;padding:9px 14px;}
 table.t tr.group .muted{font-weight:500;font-family:var(--f-body);font-size:12px;}
 .name-cell{min-width:170px;}
+.name-cell span:empty{display:none;}
+.ph-only{display:none !important;}
+/* phone par chhoti tables: kam zaroori columns chhupa do, table screen mein fit */
+@media (max-width:640px){
+  .t .ph-hide{display:none !important;} .t.ph-fit{min-width:0 !important;} .t .ph-only{display:block !important;} .t .ph-only.inl{display:inline !important;}
+  .t.ph-fit th, .t.ph-fit td{padding-left:10px;padding-right:10px;} .t.ph-fit .name-cell{min-width:0;}
+  .t.ph-fit .name-cell b, .t.ph-fit .name-cell span{white-space:normal;}
+}
 .name-cell b{display:block;font-weight:600;white-space:nowrap;}
 .name-cell span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
 .link-btn{display:block;background:none;border:none;padding:0;color:inherit;cursor:pointer;text-align:left;}
@@ -510,6 +519,9 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19c.5-3 2.7-4.8 5.5-4.8 1.6 0 3 .6 4 1.6M11.5 19c.5-3 2.4-4.8 5-4.8s4.5 1.8 5 4.8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></symbol>
+  <symbol id="i-teacher" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><rect x="13" y="4" width="8.5" height="6.5" rx="1"/><path d="M15 12.5l2-2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -595,15 +607,15 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <div class="card stat alert"><span class="stat-label">Defaulters</span><span class="stat-value" id="st-defaulters">—</span><span class="stat-sub" id="st-def-pct">&nbsp;</span></div>
             <a class="card stat alert" id="dash-comp" href="#plinks" style="text-decoration:none;color:inherit" hidden><span class="stat-label">New complaints from parents</span><span class="stat-value" id="st-comp">0</span><span class="stat-sub">Open Parent Portal to reply</span></a>
             <a class="card stat alert" id="dash-unsent" href="#collect" style="text-decoration:none;color:inherit" hidden><span class="stat-label">Receipts not sent to parents</span><span class="stat-value" id="st-unsent">0</span><span class="stat-sub" id="st-unsent-sub">&nbsp;</span></a>
-            <div class="card stat"><span class="stat-label">Month</span><span class="stat-value" id="st-month" style="font-size:19px">—</span><span class="stat-sub" id="st-month-state">&nbsp;</span></div>
+            <div class="card stat" id="dash-month"><span class="stat-label">Month</span><span class="stat-value" id="st-month" style="font-size:19px">—</span><span class="stat-sub" id="st-month-state">&nbsp;</span></div>
           </div>
           <div id="viz-tip" class="viz-tip" hidden></div>
           <div class="grid-2">
             <div class="card" style="grid-column:1/-1">
               <div class="card-head"><h2>Class-wise Collection</h2><span class="muted" style="font-size:12.5px">Outstanding = old dues up to last month &middot; Total to collect = old dues + this month&rsquo;s fee</span></div>
               <div class="table-wrap">
-                <table class="t" style="min-width:640px">
-                  <thead><tr><th>Class</th><th class="r">Students</th><th class="r">Paid</th><th class="r">Collected</th><th class="r" title="Old dues up to last month">Outstanding</th><th class="r" title="Old dues + this month's fee still to collect">Total to collect</th><th style="width:16%"></th></tr></thead>
+                <table class="t ph-fit" style="min-width:640px">
+                  <thead><tr><th>Class</th><th class="r ph-hide">Students</th><th class="r">Paid</th><th class="r ph-hide">Collected</th><th class="r ph-hide" title="Old dues up to last month">Outstanding</th><th class="r" title="Old dues + this month's fee still to collect">Total to collect</th><th class="ph-hide" style="width:16%"></th></tr></thead>
                   <tbody id="dash-classes"></tbody>
                 </table>
               </div>
@@ -638,8 +650,8 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
               <label class="search" style="max-width:260px"><svg><use href="#i-search"/></svg><input class="input" id="pay-search" type="search" placeholder="Search receipts…" aria-label="Search receipts"></label></div>
             </div>
             <div class="table-wrap">
-              <table class="t" style="min-width:720px">
-                <thead><tr><th>Receipt #</th><th>Date</th><th>Student</th><th>Class</th><th class="r">Received</th><th class="r">Balance</th><th class="sent-col">WhatsApp</th><th></th></tr></thead>
+              <table class="t ph-fit" style="min-width:720px">
+                <thead><tr><th class="ph-hide">Receipt #</th><th class="ph-hide">Date</th><th>Student</th><th class="ph-hide">Class</th><th class="r">Received</th><th class="r ph-hide">Balance</th><th class="sent-col ph-hide">WhatsApp</th><th></th></tr></thead>
                 <tbody id="pay-rows"></tbody>
               </table>
             </div>
@@ -831,8 +843,8 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
           <div class="card">
             <div class="card-head"><h2 id="tc-title">Teacher Salaries</h2><label class="muted" style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:13px"><input type="checkbox" class="chk" id="tc-all"> Show former teachers</label></div>
             <div class="table-wrap">
-              <table class="t" style="min-width:620px">
-                <thead><tr><th>Name</th><th class="r">Monthly salary</th><th class="r">Paid this month</th><th>Status</th><th></th></tr></thead>
+              <table class="t ph-fit" style="min-width:620px">
+                <thead><tr><th>Name</th><th class="r ph-hide">Monthly salary</th><th class="r ph-hide">Paid this month</th><th>Status</th><th></th></tr></thead>
                 <tbody id="tc-rows"></tbody>
               </table>
             </div>
@@ -981,9 +993,9 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
           <div class="page-head"><div><h1>Other</h1><p>More tools for the school.</p></div></div>
           <div class="tiles">
             <a class="card tile" href="#sacad"><svg><use href="#i-book"/></svg><div><b>Students</b><span>Attendance, Results and Monthly Report.</span></div></a>
-            <a class="card tile" href="#phones" id="tile-phones"><svg><use href="#i-users"/></svg><div><b>Phone Numbers</b><span>Which students have a parent phone number and which are missing. Add the missing ones here.</span></div></a>
-            <a class="card tile" href="#plinks" id="tile-plinks"><svg><use href="#i-users"/></svg><div><b>Parent Portal</b><span>Private link for each parent: fee, receipts, attendance, results. Notices, alerts and sending links.</span></div></a>
-            <a class="card tile" href="#tlist" id="tile-tlist"><svg><use href="#i-users"/></svg><div><b>Teachers</b><span>Each teacher&rsquo;s page: login, classes and subjects (duty).</span></div></a>
+            <a class="card tile" href="#phones" id="tile-phones"><svg><use href="#i-phone"/></svg><div><b>Phone Numbers</b><span>Which students have a parent phone number and which are missing. Add the missing ones here.</span></div></a>
+            <a class="card tile" href="#plinks" id="tile-plinks"><svg><use href="#i-home"/></svg><div><b>Parent Portal</b><span>Private link for each parent: fee, receipts, attendance, results. Notices, alerts and sending links.</span></div></a>
+            <a class="card tile" href="#tlist" id="tile-tlist"><svg><use href="#i-teacher"/></svg><div><b>Teachers</b><span>Each teacher&rsquo;s page: login, classes and subjects (duty).</span></div></a>
             <a class="card tile" href="#appfiles" id="tile-appfiles"><svg><use href="#i-download"/></svg><div><b>App Files</b><span>Download the whole app (latest version) as one zip, to keep safe or to give to an AI for changes.</span></div></a>
           </div>
         </section>
@@ -1244,7 +1256,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
                 <button class="btn primary" id="staff-add" type="submit">Grant Access</button>
               </form>
               <div class="notice info" id="invite-panel" hidden style="margin-top:12px"></div>
-              <p class="help" style="margin-top:10px">The person must sign in with this exact Google account. Every receipt records who collected it. <b>Teachers</b> are added in <a href="#tlist">Other &rarr; Teachers</a>.</p>
+              <p class="help" style="margin-top:10px">The person must sign in with this exact Google account. Every receipt records who collected it. <b>Teachers</b> are added in <a href="#tlist" style="color:var(--brand);font-weight:600;text-decoration:none">Other &rarr; Teachers</a>.</p>
               <div class="acc-wrap">
                 <span class="muted" style="font-size:12.5px">Access levels:</span>
                 <div class="acc-chips" id="acc-chips">
@@ -1268,7 +1280,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
           <div class="card">
             <div class="card-head"><h2>Backup</h2><span class="muted" id="app-ver" style="font-size:12.5px"></span></div>
             <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
-              <p class="help">Download a backup once a month and keep it somewhere safe (Google Drive, USB). It contains all students, receipts, expenses and partner records.</p>
+              <p class="help">Download a backup once a month and keep it somewhere safe (Google Drive, USB). It contains students, receipts, expenses, partner records, attendance, results, the book list, fee waivers and staff access. Together with Other &rarr; App Files it is enough to rebuild the whole app.</p>
               <div class="actions">
                 <button class="btn primary" id="backup-download"><svg><use href="#i-down"/></svg>Download Backup</button>
                 <label class="btn" for="backup-file"><svg><use href="#i-upload"/></svg>Restore / Import</label>
@@ -2096,6 +2108,7 @@ function renderDashboard(){
   if (isAdmin()){ const un = payments.filter(p => needsSend(p) && !sentMap[p.id]); $("dash-unsent").hidden = false; $("st-unsent").textContent = un.length;
     const byP = {}; un.forEach(p => { const k = p.byName || p.by || "?"; byP[k] = (byP[k] || 0) + 1; });
     $("st-unsent-sub").textContent = un.length ? Object.entries(byP).map(([k, v]) => `${k}: ${v}`).join(" · ") + " · tap to see" : "All receipts sent ✓"; }
+  { const box = $("dash-month").parentElement, vis = [...box.children].filter(x => !x.hidden); vis.forEach(x => x.classList.toggle("odd-last", vis.length % 2 === 1 && x === vis[vis.length - 1])); }   /* phone: akela aakhri dabba poori chaurai */
   const n = new Date();
   $("dash-sub").textContent = `${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()} · ${mlabel()} overview`;
   $("hero-label").textContent = "Collected in " + mlabel();
@@ -2125,9 +2138,9 @@ function renderDashboard(){
     const c = collectedFor(g.items), bal = g.items.reduce((a,s) => a + Math.max(0, s.prevBalance), 0);
     /* abhi kitna lena hai: jis ne is mahine diya us ka bacha hua baqaya, baaqi ka purana baqaya + is mahine ki fee (voucher wala "Total payable") */
     const toGet = g.items.reduce((a,s) => a + (paysOf(s.id).length ? Math.max(0, s.prevBalance) : dueNow(s)), 0);
-    return `<tr class="row"><td><span class="chip">${esc(g.cls)}</span></td><td class="r num">${g.items.length}</td><td class="r num">${paid}</td>
-      <td class="r money" style="color:var(--good);font-weight:600">${money(c)}</td><td class="r money ${bal ? "red" : "zero"}">${money(bal)}</td><td class="r money ${toGet ? "red" : "zero"}" style="font-weight:700">${money(toGet)}</td>
-      <td><div class="bar"><i style="width:${(g.items.length ? paid / g.items.length * 100 : 0).toFixed(0)}%"></i></div></td></tr>`;
+    return `<tr class="row"><td><span class="chip">${esc(g.cls)}</span></td><td class="r num ph-hide">${g.items.length}</td><td class="r num">${paid}<span class="muted ph-only inl" style="font-size:12px"> / ${g.items.length}</span></td>
+      <td class="r money ph-hide" style="color:var(--good);font-weight:600">${money(c)}</td><td class="r money ph-hide ${bal ? "red" : "zero"}">${money(bal)}</td><td class="r money ${toGet ? "red" : "zero"}" style="font-weight:700">${money(toGet)}</td>
+      <td class="ph-hide"><div class="bar"><i style="width:${(g.items.length ? paid / g.items.length * 100 : 0).toFixed(0)}%"></i></div></td></tr>`;
   }).join("") || `<tr><td class="empty" colspan="7">No students yet.</td></tr>`;
   $("dash-recent").innerHTML = payments.slice(0, 7).map(p => `
     <div class="list-item"><div class="name-cell"><button class="link-btn" data-receipt="${esc(p.id)}"><b>${esc(p.name)}${typeChip(p)}</b></button><span>${esc(p.cls)} · ${fmtDate(p.date)} · #${esc(p.receipt)}</span></div><b class="money" style="color:var(--good)">${money(p.amount)}</b></div>`).join("")
@@ -2156,10 +2169,10 @@ function renderCollect(){
     && (!sf || !needsSend(p) || (sf === "yes") === !!sentMap[p.id]));
   $("pay-empty").hidden = !!list.length || !loaded;
   $("pay-rows").innerHTML = list.map(p => `
-    <tr class="row"><td class="num"><b>#${esc(p.receipt)}</b></td><td class="num">${fmtDate(p.date)}${p.by ? `<div class="imp">${esc(p.byName || p.by)}</div>` : ""}</td>
-    <td class="name-cell"><button class="link-btn" data-profile="${esc(p.sid)}"><b>${esc(p.name)}</b></button><span>${esc(p.father) || "&nbsp;"}</span></td>
-    <td><span class="chip">${esc(p.cls)}</span>${typeChip(p)}</td><td class="r money" style="color:var(--good);font-weight:600">${money(p.amount)}</td>
-    <td class="r money ${p.after ? "red" : "zero"}">${money(p.after)}</td><td class="sent-col">${sentCell(p)}</td><td class="r"><button class="btn sm" data-receipt="${esc(p.id)}">Receipt</button></td></tr>`).join("");
+    <tr class="row"><td class="num ph-hide"><b>#${esc(p.receipt)}</b></td><td class="num ph-hide">${fmtDate(p.date)}${p.by ? `<div class="imp">${esc(p.byName || p.by)}</div>` : ""}</td>
+    <td class="name-cell"><button class="link-btn" data-profile="${esc(p.sid)}"><b>${esc(p.name)}</b></button><span>${esc(p.father) || ""}</span><span class="ph-only">#${esc(p.receipt)} · ${esc(p.cls)} · ${fmtDate(p.date)}</span></td>
+    <td class="ph-hide"><span class="chip">${esc(p.cls)}</span>${typeChip(p)}</td><td class="r money" style="color:var(--good);font-weight:600">${money(p.amount)}</td>
+    <td class="r money ph-hide ${p.after ? "red" : "zero"}">${money(p.after)}</td><td class="sent-col ph-hide">${sentCell(p)}</td><td class="r"><button class="btn sm" data-receipt="${esc(p.id)}">Receipt</button></td></tr>`).join("");
   applyWriteState();
 }
 $("collect-search").addEventListener("input", debounce(renderCollect));
@@ -2462,7 +2475,7 @@ function renderStudents(){
   tbody.innerHTML = groupByClass(list).map(g => `<tr class="group"><td colspan="7">${esc(g.cls)} <span class="muted">· ${g.items.length} students</span></td></tr>` +
     g.items.map(s => `<tr class="row">
       <td class="c muted num">${roll[s.id]}</td>
-      <td class="name-cell"><button class="link-btn" data-profile="${esc(s.id)}"><b>${esc(s.name) || "(no name)"}</b></button><span>${esc(s.father) || "&nbsp;"}</span></td>
+      <td class="name-cell"><button class="link-btn" data-profile="${esc(s.id)}"><b>${esc(s.name) || "(no name)"}</b></button><span>${esc(s.father) || ""}</span></td>
       <td><span class="chip">${esc(s.cls) || "—"}</span></td>
       <td class="r money">${money(s.tuition)}${s.tuition === 0 ? '<span class="badge-free">Free</span>' : ""}</td>
       <td class="r money ${s.prevBalance > 0 ? "red" : "zero"}">${money(s.prevBalance)}</td>
@@ -2603,7 +2616,7 @@ function renderPromote(){
   $("pm-apply").textContent = `Promote ${on.length} students`; $("pm-apply").disabled = !on.length;
   $("pm-rows").innerHTML = rows.map((x, i) => { const nf = promoFee(x);
     return `<tr class="row"><td><input type="checkbox" class="chk" data-pm="${i}" ${x.on ? "checked" : ""} ${x.to ? "" : "disabled"} aria-label="Promote"></td>
-      <td class="name-cell"><b>${esc(x.s.name)}</b><span>${esc(x.s.father) || "&nbsp;"}</span></td><td><span class="chip">${esc(x.s.cls)}</span></td>
+      <td class="name-cell"><b>${esc(x.s.name)}</b><span>${esc(x.s.father) || ""}</span></td><td><span class="chip">${esc(x.s.cls)}</span></td>
       <td>${!x.to ? '<span class="muted">Unknown class: not changed</span>' : x.on ? `<span class="chip">${esc(x.to)}</span>` : '<span class="muted">Stays in same class</span>'}</td>
       <td class="r money">${money(x.s.tuition)}</td><td class="r money ${nf !== x.s.tuition ? "pos" : ""}">${money(nf)}${x.on && x.special && x.to !== PASSED && feesOn ? '<div class="imp">special fee kept</div>' : ""}</td></tr>`; }).join("");
 }
@@ -2744,7 +2757,7 @@ function renderVouchers(){
     g.items.map(s => { const st = gs(s), id = esc(s.id), c = monthCharges(s), locked = !c.tuition && !c.pf && !c.late && (paysOf(s.id).length || isClosed()); return `
       <tr class="row">
         <td><input type="checkbox" class="gen-check" data-id="${id}" ${st.checked ? "checked" : ""} aria-label="Select ${esc(s.name)}"></td>
-        <td class="name-cell"><button class="link-btn" data-profile="${id}"><b>${esc(s.name)}</b></button><span>${esc(s.father) || "&nbsp;"}</span></td>
+        <td class="name-cell"><button class="link-btn" data-profile="${id}"><b>${esc(s.name)}</b></button><span>${esc(s.father) || ""}</span></td>
         <td class="r money">${money(c.tuition)}</td>
         <td class="r money ${s.prevBalance > 0 ? "red" : "zero"}">${money(s.prevBalance)}</td>
         <td><input class="mini gen-pf" type="number" min="0" data-id="${id}" value="${pfOf(s)}" ${locked ? "disabled" : ""} aria-label="Paper fund"></td>
@@ -2921,7 +2934,7 @@ function renderDefaulters(){
     $("defaulters-empty").innerHTML = "<b>Everyone has paid something</b>No student matches this filter.";
     $("defaulters-empty").hidden = !!list.length || !loaded;
     tbody.innerHTML = list.map((s, i) => `<tr class="row"><td class="c muted num">${i + 1}</td>
-      <td class="name-cell"><button class="link-btn" data-profile="${esc(s.id)}"><b>${esc(s.name)}</b></button><span>${esc(s.father) || "&nbsp;"}</span></td>
+      <td class="name-cell"><button class="link-btn" data-profile="${esc(s.id)}"><b>${esc(s.name)}</b></button><span>${esc(s.father) || ""}</span></td>
       <td><span class="chip">${esc(s.cls)}</span></td><td class="r money red">${money(monthFeeOf(s))}</td>
       <td class="money">${money(Math.max(0, s.prevBalance))}</td><td class="r">${waBtn(s)}</td>
       <td class="r"><button class="btn sm good" data-collect="${esc(s.id)}">Collect</button></td></tr>`).join("");
@@ -2937,7 +2950,7 @@ function renderDefaulters(){
   $("defaulters-empty").hidden = true;
   const max = list[0].prevBalance || 1;
   tbody.innerHTML = list.map((s, i) => `<tr class="row"><td class="c muted num">${i + 1}</td>
-    <td class="name-cell"><button class="link-btn" data-profile="${esc(s.id)}"><b>${esc(s.name)}</b></button><span>${esc(s.father) || "&nbsp;"}</span></td>
+    <td class="name-cell"><button class="link-btn" data-profile="${esc(s.id)}"><b>${esc(s.name)}</b></button><span>${esc(s.father) || ""}</span></td>
     <td><span class="chip">${esc(s.cls)}</span></td><td class="r money red">${money(s.prevBalance)}</td>
     <td style="font-size:12.5px;min-width:200px">${esc(pendingText(s, null)) || "—"}</td>
     <td><div class="bar bad"><i style="width:${(s.prevBalance / max * 100).toFixed(1)}%"></i></div></td>
@@ -3106,7 +3119,7 @@ function renderPlan(){
   $("up-rows").innerHTML = list.map(p => {
     const s = p.sid ? byId(p.sid) : null, can = p.kind === "new" || p.kind === "chg";
     return `<tr class="row"><td><input type="checkbox" class="up-chk" data-i="${p.i}" ${p.on ? "checked" : ""} ${can ? "" : "disabled"} aria-label="Select"></td>
-      <td class="name-cell"><b>${esc(s ? s.name : p.rec.name)}</b><span>${esc((s && s.father) || p.rec.father) || "&nbsp;"}</span></td>
+      <td class="name-cell"><b>${esc(s ? s.name : p.rec.name)}</b><span>${esc((s && s.father) || p.rec.father) || ""}</span></td>
       <td><span class="chip">${esc(p.cls || (s && s.cls) || "—")}</span></td>
       <td><span class="status ${KIND[p.kind][1]}">${KIND[p.kind][0]}</span></td>
       <td class="chg">${p.kind === "new" || p.kind === "doubt" ? esc(p.note) : p.note}</td></tr>`;
@@ -3172,22 +3185,22 @@ function renderExpenses(){
   $("tc-rows").innerHTML = list.map(t => {
     const paid = paidTo(t.id), st = paid >= t.salary && t.salary > 0 ? "paid" : paid > 0 ? "partial" : "unpaid";
     const pill = {paid: '<span class="status s-paid">Paid</span>', partial: '<span class="status s-partial">Partial</span>', unpaid: '<span class="status s-unpaid">Due</span>'}[st];
-    return `<tr class="row"><td class="name-cell"><b>${esc(t.name)}</b><span>${t.active ? "&nbsp;" : "Former teacher"}</span></td>
-      <td class="r money">${money(t.salary)}</td><td class="r money ${paid ? "pos" : "zero"}">${money(paid)}</td><td>${pill}</td>
-      <td class="r"><div class="actions" style="justify-content:flex-end;flex-wrap:nowrap">${st !== "paid" ? `<button class="btn sm good" data-pay-teacher="${esc(t.id)}">Pay Salary</button>` : ""}<button class="btn sm" data-edit-teacher="${esc(t.id)}">Edit</button></div></td></tr>`;
+    return `<tr class="row"><td class="name-cell"><b>${esc(t.name)}</b><span>${t.active ? "" : "Former teacher"}</span><span class="ph-only">${money(t.salary)} / month</span></td>
+      <td class="r money ph-hide">${money(t.salary)}</td><td class="r money ph-hide ${paid ? "pos" : "zero"}">${money(paid)}</td><td>${pill}</td>
+      <td class="r"><div class="actions" style="justify-content:flex-end">${st !== "paid" ? `<button class="btn sm good" data-pay-teacher="${esc(t.id)}">Pay Salary</button>` : ""}<button class="btn sm" data-edit-teacher="${esc(t.id)}">Edit</button></div></td></tr>`;
   }).join("") || `<tr><td class="empty" colspan="5"><b>No teachers yet</b>Click &ldquo;Add Teacher&rdquo; above.</td></tr>`;
   const incs = payments.filter(p => p.type === "income").sort((a,b) => b.date.localeCompare(a.date));
   $("in-title").textContent = "Other Income · " + mlabel();
   $("in-total").textContent = incs.length ? "Total: " + money(incs.reduce((a,p) => a + p.amount, 0)) : "";
   $("in-empty").hidden = !!incs.length || !loaded;
   $("in-rows").innerHTML = incs.map(p => `<tr class="row"><td class="num">${p.date ? fmtDate(p.date) : "—"}</td>
-      <td class="name-cell"><b>${esc(p.name)}</b><span>${esc(p.byName || p.by) ? "Recorded by " + esc(p.byName || p.by) : "&nbsp;"}</span></td>
+      <td class="name-cell"><b>${esc(p.name)}</b><span>${esc(p.byName || p.by) ? "Recorded by " + esc(p.byName || p.by) : ""}</span></td>
       <td>${esc(p.father) || "—"}</td><td class="r money" style="color:var(--good)"><b>${money(p.amount)}</b></td>
       <td class="r"><div class="actions" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm" data-edit-inc="${esc(p.id)}">Edit</button><button class="btn sm danger" data-del-inc="${esc(p.id)}">Delete</button></div></td></tr>`).join("");
   $("ex-empty").hidden = !!expenses.length || !loaded;
   $("ex-rows").innerHTML = expenses.map(e => `<tr class="row">
       <td class="num">${e.date ? fmtDate(e.date) : "—"}</td>
-      <td class="name-cell"><b>${esc(e.title)}</b><span>${esc([e.paidBy ? (e.fromPocket ? "Paid personally by " : "Paid from school funds by ") + e.paidBy : "", e.note && !e.note.startsWith("Paid by") ? e.note : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</span></td>
+      <td class="name-cell"><b>${esc(e.title)}</b><span>${esc([e.paidBy ? (e.fromPocket ? "Paid personally by " : "Paid from school funds by ") + e.paidBy : "", e.note && !e.note.startsWith("Paid by") ? e.note : ""].filter(Boolean).join(" · ")) || ""}</span></td>
       <td><span class="cat ${e.category === "salary" ? "salary" : ""}">${esc(CATS[e.category] || e.category)}</span></td>
       <td class="r money"><b>${money(e.amount)}</b></td>
       <td class="r"><div class="actions" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm" data-edit-exp="${esc(e.id)}">Edit</button><button class="btn sm danger" data-del-exp="${esc(e.id)}">Delete</button></div></td></tr>`).join("");
@@ -3608,7 +3621,7 @@ function renderBooks(fromLoad){
   const dl = Object.entries(dues).filter(([, v]) => v > 0).map(([sid, v]) => ({s: byId(sid) || (pool.find(x => x.sid === sid) || {}), sid, v})).sort((a, b) => b.v - a.v);
   $("bd-total").innerHTML = dl.length ? `${dl.length} students · <b class="red">${money(dl.reduce((a, x) => a + x.v, 0))}</b>` : "";
   $("bd-empty").hidden = !!dl.length || !loaded || !bkSalesLoaded;
-  $("bd-rows").innerHTML = dl.map(x => `<tr class="row"><td class="name-cell"><b>${esc(x.s.name || "")}</b><span>${esc(x.s.father || "") || "&nbsp;"}</span></td><td><span class="chip">${esc(x.s.cls || "")}</span></td>
+  $("bd-rows").innerHTML = dl.map(x => `<tr class="row"><td class="name-cell"><b>${esc(x.s.name || "")}</b><span>${esc(x.s.father || "") || ""}</span></td><td><span class="chip">${esc(x.s.cls || "")}</span></td>
     <td class="r money red"><b>${money(x.v)}</b></td><td class="r"><button class="btn sm good" data-bd-rcv="${esc(x.sid)}">Receive</button></td></tr>`).join("");
   /* 2. cost (same mahina filter) */
   const costs = costPool().filter(x => !msel.value || x.month === msel.value).sort((a, b) => b.date.localeCompare(a.date));
@@ -3894,7 +3907,7 @@ function renderAttendance(fromLoad){
   if (!fromLoad){ if (atKey(d, c) !== atLoadedKey) loadAtDay(); if (atRep.key !== ms.value) loadAtMonth(); }
   const list = atStudents(c);
   const v = s => atMarks[s.id] || "P";
-  $("at-rows").innerHTML = list.map((s, i) => `<tr class="row"><td class="c muted num">${i + 1}</td><td class="name-cell"><b>${esc(s.name)}</b><span>${esc(s.father) || "&nbsp;"}</span></td>
+  $("at-rows").innerHTML = list.map((s, i) => `<tr class="row"><td class="c muted num">${i + 1}</td><td class="name-cell"><b>${esc(s.name)}</b><span>${esc(s.father) || ""}</span></td>
     <td class="r"><div class="att" data-at="${esc(s.id)}">${["P","A","L"].map(x => `<button type="button" data-v="${x}" class="${v(s) === x ? "on" : ""}" aria-label="${{P: "Present", A: "Absent", L: "Leave"}[x]}">${x}</button>`).join("")}</div></td></tr>`).join("")
     || `<tr><td colspan="3" class="empty">No students in this class.</td></tr>`;
   const cnt = {P: 0, A: 0, L: 0}; list.forEach(s => cnt[v(s)]++);
@@ -3925,7 +3938,7 @@ function renderAttendance(fromLoad){
   const dN = Number(amDays) || 0;
   if (!document.activeElement || !document.activeElement.classList.contains("am-in"))
     $("am-rows").innerHTML = list.map((s, i) => { const v = amVals[s.id], ab = amAbsent(s.id);
-      return `<tr class="row"><td class="c muted num">${i + 1}</td><td class="name-cell"><b>${esc(s.name)}</b><span>${esc(s.father) || "&nbsp;"}</span></td>
+      return `<tr class="row"><td class="c muted num">${i + 1}</td><td class="name-cell"><b>${esc(s.name)}</b><span>${esc(s.father) || ""}</span></td>
         <td class="r"><input class="input num am-in" type="number" min="0" max="31" value="${v && v.p != null ? v.p : ""}" placeholder="${dN || ""}" data-am="p" data-sid="${esc(s.id)}" aria-label="Present days"></td>
         <td class="r num ${ab < 0 ? "red" : ab ? "red" : "muted"}" data-am-ab="${esc(s.id)}" style="font-weight:600">${dN ? ab : '<span class="red" style="font-size:11px;font-weight:600">Enter school days</span>'}</td>
         <td class="r num" data-am-pc="${esc(s.id)}">${amPct(s.id)}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">No students in this class.</td></tr>`;
@@ -4128,7 +4141,7 @@ function renderResults(fromLoad){
   $("rs-head").innerHTML = `<tr><th class="sticky">Student</th>${rsSubs.map(x => `<th class="r">${esc(x.n)}<div class="muted" style="font-weight:500">/${x.t}</div></th>`).join("")}<th class="r">Total</th><th class="r">%</th><th class="r">Grade</th><th class="r">Position</th><th></th></tr>`;
   const {rows, count} = rsRows();
   if (!document.activeElement || !document.activeElement.classList.contains("rs-in"))
-    $("rs-rows").innerHTML = rows.map(x => `<tr class="row"><td class="sticky name-cell"><b>${esc(x.s.name)}</b><span>${esc(x.s.father) || "&nbsp;"}</span></td>
+    $("rs-rows").innerHTML = rows.map(x => `<tr class="row"><td class="sticky name-cell"><b>${esc(x.s.name)}</b><span>${esc(x.s.father) || ""}</span></td>
       ${rsSubs.map(sb => { const v = (rsMarks[x.s.id] || {})[sb.n]; return `<td class="r"><input class="input num rs-in${mySub(sb.n) ? "" : " rs-lock"}" inputmode="numeric" value="${v == null ? "" : esc(v)}" data-rs-s="${esc(x.s.id)}" data-rs-sub="${esc(sb.n)}" aria-label="${esc(sb.n)}"${mySub(sb.n) ? "" : " readonly tabindex=\"-1\""}></td>`; }).join("")}
       ${rsCells(x, count)}</tr>`).join("") || `<tr><td colspan="${rsSubs.length + 6}" class="empty">No students in this class.</td></tr>`;
   else rows.forEach(x => { const tr = document.querySelector(`[data-rs-s="${x.s.id}"]`); if (!tr) return; const row = tr.closest("tr"); const n = row.querySelectorAll("td"), base = rsSubs.length + 1;
@@ -4242,7 +4255,7 @@ function renderTRes(fromLoad){
       <div class="actions" style="margin-top:12px;align-items:center"><h2 style="margin:0">${esc(sb.n)}</h2><label class="muted" for="rt-total" style="margin-left:auto">Total marks</label><input class="input num" type="number" id="rt-total" min="1" max="1000" value="${T}" style="width:90px"></div>
       <p class="help" style="margin:6px 0 0">Type the marks the student got. Type <b>A</b> if absent. Enter moves to the next student.</p></div>
     <div class="table-wrap"><table class="t"><thead><tr><th class="rt-c1">#</th><th>Student</th><th class="r rt-t">Total</th><th class="r">Obtained</th><th class="r rt-p">%</th><th class="r rt-g">Grade</th><th class="r rt-pos">Position</th><th class="r rt-all">Result</th></tr></thead>
-    <tbody id="rt-rows">${studs.map((st, i) => { const v = (rsMarks[st.id] || {})[sb.n]; return `<tr class="row"><td class="rt-c1">${i + 1}</td><td class="name-cell"><b>${esc(st.name)}</b><span>${esc(st.father) || "&nbsp;"}</span></td><td class="r rt-t">${T}</td><td class="r"><input class="input num rt-in" inputmode="numeric" data-rt-s="${esc(st.id)}" value="${v == null ? "" : esc(v)}"></td><td class="r rt-p">—</td><td class="r rt-g">—</td><td class="r rt-pos">—</td><td class="r rt-all">—</td></tr>`; }).join("") || '<tr><td colspan="8" class="empty">No students in this class.</td></tr>'}</tbody></table></div>
+    <tbody id="rt-rows">${studs.map((st, i) => { const v = (rsMarks[st.id] || {})[sb.n]; return `<tr class="row"><td class="rt-c1">${i + 1}</td><td class="name-cell"><b>${esc(st.name)}</b><span>${esc(st.father) || ""}</span></td><td class="r rt-t">${T}</td><td class="r"><input class="input num rt-in" inputmode="numeric" data-rt-s="${esc(st.id)}" value="${v == null ? "" : esc(v)}"></td><td class="r rt-p">—</td><td class="r rt-g">—</td><td class="r rt-pos">—</td><td class="r rt-all">—</td></tr>`; }).join("") || '<tr><td colspan="8" class="empty">No students in this class.</td></tr>'}</tbody></table></div>
     <div class="modal-foot"><span class="muted" id="rt-status"></span><button class="btn primary" id="rt-save" type="button">Save Marks</button></div></div>`;
   rtCells();
 }
@@ -4448,7 +4461,7 @@ function renderMReport(fromLoad){
   if (!mrData){ return; }
   const d = mrData, {rows, count} = mrRows();
   $("mr-info").textContent = `Attendance: ${d.md ? "monthly register" : d.daily.length ? d.daily.length + " daily records" : "not entered"} · Test: ${d.exam ? d.exam.name : "none this month"}`;
-  $("mr-rows").innerHTML = rows.map(x => `<tr class="row"><td class="name-cell"><b>${esc(x.s.name)}</b><span>${esc(x.s.father) || "&nbsp;"}</span></td>
+  $("mr-rows").innerHTML = rows.map(x => `<tr class="row"><td class="name-cell"><b>${esc(x.s.name)}</b><span>${esc(x.s.father) || ""}</span></td>
     <td class="r num ${x.att != null && x.att < 75 ? "red" : ""}">${x.att != null ? x.att + "%" : "—"}</td>
     <td class="r num ${x.has && !x.R.pass ? "red" : ""}">${x.has ? x.R.pct + "%" : "—"}</td>
     <td class="r">${x.has ? `<span class="status ${x.R.pass ? "s-paid" : "s-unpaid"}">${x.R.grade}</span>` : "—"}</td>
@@ -5257,7 +5270,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v122";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v123";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
