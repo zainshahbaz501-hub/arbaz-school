@@ -363,7 +363,7 @@ body.nc #at-save-bar, body.nc #at-allp,
 body.ro #add-book, body.ro #bk-buy, body.na [data-bk-ok], body.nc [data-bd-rcv], body.ro [data-edit-book], body.ro [data-del-book], body.nc [data-sell], body.nc #bk-sell-card,
 body.nrp .nav a[href="#report"], body.nrp .more-sheet a[href="#report"], body.nrp .bottomnav a[href="#report"]{display:none !important;}
 body.na #comp-card, body.na #dash-comp, body.na #comp-bell, body.tch #tile-phones, body.ro .ph-edit{display:none !important;}
-body.na #tile-appfiles, body.na #pv-card, body.na .pv-opt, body.nc #pb-card, body.nc .po-note, body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
+body.na #tile-appfiles, body.na #tile-viewas, body.na #pv-card, body.na .pv-opt, body.nc #pb-card, body.nc .po-note, body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
 body.na #pf-waive, body.na [data-wv-undo], body.na #rp-waive-card,
 body.na .sent-col, body.na #pay-sent-f, body.na #dash-unsent,
 body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data-del-draw], body.na [data-edit-draw], body.na [data-pocket], body.na #pt-bulk, body.na #pt-runner-wrap{display:none !important;}
@@ -997,7 +997,21 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <a class="card tile" href="#phones" id="tile-phones"><svg><use href="#i-phone"/></svg><div><b>Phone Numbers</b><span>Which students have a parent phone number and which are missing. Add the missing ones here.</span></div></a>
             <a class="card tile" href="#plinks" id="tile-plinks"><svg><use href="#i-home"/></svg><div><b>Parent Portal</b><span>Private link for each parent: fee, receipts, attendance, results. Notices, alerts and sending links.</span></div></a>
             <a class="card tile" href="#tlist" id="tile-tlist"><svg><use href="#i-teacher"/></svg><div><b>Teachers</b><span>Each teacher&rsquo;s page: login, classes and subjects (duty).</span></div></a>
+            <a class="card tile" href="#viewas" id="tile-viewas"><svg><use href="#i-search"/></svg><div><b>View as Parent / Teacher</b><span>Open any student&rsquo;s parent portal or any teacher&rsquo;s app to see exactly what they see.</span></div></a>
             <a class="card tile" href="#appfiles" id="tile-appfiles"><svg><use href="#i-download"/></svg><div><b>App Files</b><span>Download the whole app (latest version) as one zip, to keep safe or to give to an AI for changes.</span></div></a>
+          </div>
+        </section>
+
+        <section id="view-viewas" class="page" hidden>
+          <div class="page-head"><div><a href="#other" class="btn sm" style="margin-bottom:8px">&larr; Other</a><h1>View as Parent / Teacher</h1><p>See exactly what a parent or a teacher sees. Owner / admin only. Your visit is not counted as the parent&rsquo;s.</p></div></div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head"><div><h2>Parent portal of a student</h2><span class="muted" style="font-size:12.5px">Opens in a new tab.</span></div></div>
+            <div class="actions" style="padding:0 18px 12px"><label class="search" style="max-width:300px"><svg><use href="#i-search"/></svg><input class="input" id="va-q" type="search" placeholder="Search student or father name…"></label><select class="select" id="va-cls" aria-label="Class"></select></div>
+            <div class="list" id="va-list" style="max-height:440px;overflow:auto"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2>Teacher&rsquo;s app</h2><span class="muted" style="font-size:12.5px">Opens the app as that teacher. Press &ldquo;Back to my app&rdquo; at the top to return.</span></div></div>
+            <div class="list" id="va-tlist"></div>
           </div>
         </section>
 
@@ -1674,7 +1688,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
 
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books & Items", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", appfiles:"App Files", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
+const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books & Items", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", appfiles:"App Files", viewas:"View as Parent / Teacher", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
 const SCHOOL = "ARBAZ PUBLIC SCHOOL";
 const $ = id => document.getElementById(id);
 let db = null, canWrite = true, canCollect = true, loaded = false, me = null, role = null, synced = false, tClasses = [], tAssign = {}, tAtt = [];
@@ -2001,7 +2015,7 @@ function setView(v){
   if (v === "more"){ $("more-sheet").hidden = !$("more-sheet").hidden; history.replaceState(null, "", "#" + view); return; }
   $("more-sheet").hidden = true;
   if (!canWrite && v === "upload") v = "dashboard";
-  if (role && !isAdmin() && (v === "settings" || v === "history" || v === "appfiles")) v = "dashboard";
+  if (role && !isAdmin() && (v === "settings" || v === "history" || v === "appfiles" || v === "viewas")) v = "dashboard";
   if (role && v === "tlist" && !canTeachMgr()) v = "dashboard";
   if (noMoneyView() && (v === "report" || v === "partners")) v = "dashboard";
   if (isTeacher() && !TEACHER_VIEWS.includes(v)) v = "attendance";
@@ -2015,7 +2029,7 @@ function setView(v){
   renderView(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
-function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, phones: renderPhones, appfiles: renderAppFiles, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
+function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, phones: renderPhones, appfiles: renderAppFiles, viewas: renderViewAs, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
 
 /* ---------- dashboard charts (sirf hisaab dekhne walon ke liye) ---------- */
 const kMoney = v => { const a = Math.abs(v); return (v < 0 ? "-" : "") + (a >= 100000 ? (a / 100000).toFixed(a >= 1e6 ? 0 : 1).replace(/\.0$/, "") + "L" : a >= 1000 ? Math.round(a / 1000) + "k" : String(Math.round(a))); };
@@ -2087,6 +2101,34 @@ document.addEventListener("mousemove", e => {
 });
 document.addEventListener("scroll", () => { const t = $("viz-tip"); if (t) t.hidden = true; }, true);
 window.addEventListener("resize", debounce(() => { if (view === "dashboard") renderViz(); }));
+
+/* ---------- View as parent / teacher (owner/admin) ---------- */
+const ownerPortalUrl = t => portalUrl(t).replace("p.html#", "p.html?o=1#");   /* ?o=1: owner ka dekhna parent ki visit mein na gine */
+function renderViewAs(){
+  if (!isAdmin()) return; watchTKeys();
+  const sel = $("va-cls"), cur = sel.value; sel.innerHTML = `<option value="">All classes</option>` + groupByClass(students).map(g => `<option${g.cls === cur ? " selected" : ""}>${esc(g.cls)}</option>`).join("");
+  const q = $("va-q").value.trim().toLowerCase(), c = sel.value;
+  const list = students.filter(s => (!c || clsKey(s) === c) && (!q || [s.name, s.father].join(" ").toLowerCase().includes(q)));
+  $("va-list").innerHTML = list.slice(0, 200).map(s => `<div class="list-item"><div class="name-cell" style="flex:1"><b>${esc(s.name)}</b><span>${esc(s.cls)}${s.father ? " · " + esc(s.father) : ""}</span></div>
+    <div class="actions">${s.portal ? `<button class="btn sm primary" type="button" data-va-p="${esc(s.id)}">Open parent portal</button>` : `<button class="btn sm" type="button" data-va-make="${esc(s.id)}">No link yet &middot; Create</button>`}</div></div>`).join("")
+    + (list.length > 200 ? `<div class="empty">Showing 200 of ${list.length}. Search or choose a class.</div>` : "") || `<div class="empty">No student found.</div>`;
+  const ts = tlItems();
+  $("va-tlist").innerHTML = ts.map((t, i) => { const lg = tLogin(t);
+    return `<div class="list-item"><div class="name-cell" style="flex:1"><b>${esc(t.name)}</b><span>${Object.keys(t.assign).length ? esc(assignText(t.assign, t.att)) : "No duty yet"}</span></div>
+    <div class="actions">${lg === "none" ? `<span class="muted" style="font-size:13px">No app login yet (Other &rarr; Teachers)</span>` : `<button class="btn sm primary" type="button" data-va-t="${i}">View teacher&rsquo;s app</button>`}</div></div>`; }).join("") || `<div class="empty">No teachers yet.</div>`;
+}
+["va-q", "va-cls"].forEach(id => $(id).addEventListener("input", renderViewAs));
+$("va-list").addEventListener("click", async e => {
+  const o = e.target.closest("[data-va-p]"), mk = e.target.closest("[data-va-make]");
+  if (o){ const s = byId(o.dataset.vaP); if (s && s.portal) window.open(ownerPortalUrl(s.portal), "_blank", "noopener"); return; }
+  if (mk){ const s = byId(mk.dataset.vaMake); if (!s || !isAdmin() || !needOnline()) return; mk.disabled = true;
+    try{ await ensurePortal(s); await portalSyncOne(s.id); renderViewAs(); toast("Link created"); }catch(x){ notice("err", "Could not create the link."); mk.disabled = false; } }
+});
+$("va-tlist").addEventListener("click", e => {
+  const b = e.target.closest("[data-va-t]"); if (!b || !isAdmin()) return; const t = tlItems()[Number(b.dataset.vaT)]; if (!t) return;
+  try{ sessionStorage.setItem("abz_preview", JSON.stringify(t.tlink ? {token: t.tlink} : {email: t.email})); }catch(x){ return; }
+  audit("Viewed as teacher", t.name, ""); location.hash = "#attendance"; location.reload();
+});
 
 /* ---------- App Files: poori app ki zip (deploy har version ke saath app-files.zip banata hai) ---------- */
 const afLast = () => { try{ return localStorage.getItem("abz_af_last") || ""; }catch(e){ return ""; } };
@@ -5336,7 +5378,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v125";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v126";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
@@ -5557,17 +5599,17 @@ async function linkAccess(u, token){
 }
 /* Google se login wale phone par teacher ka link khula: owner/admin ko preview, baaqi ko choice */
 let tlFresh = false;
-async function previewLink(u, token){
+async function previewLink(u, token, staffEmail){
   me = u; authScreen("loading");
   try{
-    const k = await col("tkeys").doc(token).get();
-    if (!k.exists){ dropTLink(); authScreen("linkgone"); return; }
+    const k = staffEmail ? await db.collection("staff").doc(staffEmail).get() : await col("tkeys").doc(token).get();
+    if (!k.exists){ dropTLink(); authScreen(staffEmail ? "error" : "linkgone"); return; }
     dropTLink();
     const x = k.data() || {}, own = await db.collection("meta").doc("owner").get(); ownerEmail = own.exists ? String(own.data().email || "") : "";
     tClasses = Array.isArray(x.classes) ? x.classes.map(String) : []; tAssign = teacherAssign(x); tAtt = teacherAtt(x); tMR = x.mreport === true;
     me = {uid: u.uid, email: (u.email || "").toLowerCase(), displayName: u.displayName || "", isPreview: true};
     enterApp("teacher", String(x.name || "Teacher"));
-    $("preview-bar").innerHTML = `<span><b>Preview:</b> this is what <b>${esc(x.name || "the teacher")}</b> sees with the link. On the teacher&rsquo;s phone it opens like this.</span><button class="btn sm" type="button" id="pv-exit">Back to my app</button>`;
+    $("preview-bar").innerHTML = `<span><b>Preview:</b> this is what <b>${esc(x.name || "the teacher")}</b> sees${staffEmail ? "" : " with the link"}. On the teacher&rsquo;s phone it opens like this.</span><button class="btn sm" type="button" id="pv-exit">Back to my app</button>`;
     $("preview-bar").hidden = false; $("pv-exit").addEventListener("click", () => { location.hash = "#dashboard"; location.reload(); });
   }catch(e){
     if (String(e && e.code).includes("permission")) authScreen("linkother"); else { dropTLink(); checkAccess(u); }
@@ -5672,7 +5714,9 @@ $("upd-go").addEventListener("click", forceUpdate);
   firebase.initializeApp(cfg);
   db = firebase.firestore();
   db.enablePersistence({synchronizeTabs: true}).catch(() => {});
-  firebase.auth().onAuthStateChanged(u => { const tl = getTLink(); if (tl && (!u || u.isAnonymous)) linkAccess(u, tl); else if (u && u.isAnonymous){ firebase.auth().signOut(); } else if (tl && u && tlFresh){ tlFresh = false; previewLink(u, tl); } else { if (tl && u) dropTLink(); checkAccess(u); } });
+  firebase.auth().onAuthStateChanged(u => { let pv = null; try{ pv = JSON.parse(sessionStorage.getItem("abz_preview") || "null"); sessionStorage.removeItem("abz_preview"); }catch(e){}
+    if (pv && u && !u.isAnonymous){ previewLink(u, pv.token || "", pv.email || ""); return; }
+    const tl = getTLink(); if (tl && (!u || u.isAnonymous)) linkAccess(u, tl); else if (u && u.isAnonymous){ firebase.auth().signOut(); } else if (tl && u && tlFresh){ tlFresh = false; previewLink(u, tl); } else { if (tl && u) dropTLink(); checkAccess(u); } });
 })();
 </script>
 </body>

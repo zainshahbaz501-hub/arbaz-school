@@ -103,7 +103,8 @@ button.btn{border:1.5px solid #1d3a5c;font-family:inherit;cursor:pointer;}
       updateTransforms: [{fieldPath: "at", setToServerValue: "REQUEST_TIME"}, {fieldPath: "n", increment: {integerValue: "1"}}]}]};
     return fetch(`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents:commit?key=${cfg.apiKey}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).catch(() => {});
   }
-  function once(key, ms){ try{ const t = Number(localStorage.getItem(key) || 0); if (Date.now() - t < ms) return false; localStorage.setItem(key, String(Date.now())); }catch(e){} return true; }
+  const ownerView = /[?&]o=1\b/.test(location.search);   /* owner dekh raha hai: visit / fail na gino */
+  function once(key, ms){ if (ownerView) return false; try{ const t = Number(localStorage.getItem(key) || 0); if (Date.now() - t < ms) return false; localStorage.setItem(key, String(Date.now())); }catch(e){} return true; }
   let notice = null;
   function show(d, offline){
     const paid = !(d.due > 0);
