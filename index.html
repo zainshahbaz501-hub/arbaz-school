@@ -1681,6 +1681,15 @@ function saveWrite(promise, what){
   return Promise.race([promise.then(() => "saved"), new Promise(r => setTimeout(() => r(online ? "sent" : "queued"), online ? 1200 : 60))])
     .then(r => { waiting = false; if (r === "queued"){ hadQueued = true; syncStatus(); } return r; }, e => { waiting = false; throw e; });
 }
+/* Pehra: internet chal raha ho magar changes 2 minute tak server tak na pahunchein (jaise Firebase ki roz ki muft had khatam) to laal khabar */
+let stuckShown = false, stuckBusy = false;
+setInterval(() => {
+  if (!db || !loaded || stuckBusy || !navigator.onLine || typeof db.waitForPendingWrites !== "function") return;
+  stuckBusy = true; let done = false;
+  db.waitForPendingWrites().then(() => { done = true; if (stuckShown){ stuckShown = false; notice("", ""); toast("Connection to the server is back. All changes saved.", 4000); } }).catch(() => {}).finally(() => { stuckBusy = false; });
+  setTimeout(() => { if (!done && navigator.onLine && !stuckShown){ stuckShown = true; setLive(false, "Not syncing");
+    notice("err", "Warning: changes are NOT reaching the server. Firebase's free daily limit may be used up. Work is kept on this device and will upload by itself when it resets (about 1 PM Pakistan time). Please avoid big updates until then."); } }, 120000);
+}, 60000);
 /* Double click se 2 entries na banein: har form khulne par aik pakki ID; dobara Save usi ID par likhta hai */
 const formIds = {};
 const newFormId = key => {
@@ -5202,7 +5211,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v115";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v116";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
