@@ -154,6 +154,28 @@ body.tch #rs-class{display:none;}
 .pf-other .po-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14px;}
 .pf-other .po-row + .po-row{border-top:1px dashed var(--line);}
 .pf-other .po-tot{font-weight:700;font-size:15px;}
+.viz-root, :root{--viz-1:#257de0;--viz-2:#f47230;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--viz-1:#338ced;--viz-2:#e76624;} }
+:root[data-theme="dark"]{--viz-1:#338ced;--viz-2:#e76624;}
+.viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px;}
+.viz-wide{grid-column:1/-1;}
+@media (max-width:900px){ .viz-grid{grid-template-columns:1fr;} }
+.viz-sub{font-size:12px;display:block;margin-top:2px;}
+.viz{padding:6px 14px 12px;position:relative;}
+.viz svg{display:block;width:100%;height:auto;overflow:visible;}
+.viz text{font-family:inherit;fill:var(--muted);font-size:11px;}
+.viz .vz-grid{stroke:var(--line);stroke-width:1;}
+.viz .vz-base{stroke:var(--muted);stroke-width:1;opacity:.6;}
+.viz .vz-hit{fill:transparent;cursor:default;}
+.viz .vz-hit:hover + .vz-bar, .viz .vz-bar:hover{opacity:.8;}
+.viz .vz-lbl{fill:var(--ink);font-weight:600;}
+.viz .vz-legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink);margin:0 0 6px;}
+.viz .vz-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+.viz table{width:100%;font-size:13px;}
+.viz-tip{position:fixed;z-index:80;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:8px 10px;font-size:12.5px;line-height:1.45;min-width:120px;}
+.viz-tip b{display:block;margin-bottom:2px;}
+.viz-tip .row{display:flex;justify-content:space-between;gap:12px;} .viz-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;}
+body.nrp #dash-viz, body.tch #dash-viz{display:none !important;}
 .tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
 .tl-card{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;width:100%;}
 .tl-card:hover{border-color:var(--brand);}
@@ -574,6 +596,12 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <a class="card stat alert" id="dash-unsent" href="#collect" style="text-decoration:none;color:inherit" hidden><span class="stat-label">Receipts not sent to parents</span><span class="stat-value" id="st-unsent">0</span><span class="stat-sub" id="st-unsent-sub">&nbsp;</span></a>
             <div class="card stat"><span class="stat-label">Month</span><span class="stat-value" id="st-month" style="font-size:19px">—</span><span class="stat-sub" id="st-month-state">&nbsp;</span></div>
           </div>
+          <div class="viz-grid" id="dash-viz">
+            <div class="card viz-card"><div class="card-head"><div><h2>Income per month</h2><span class="muted viz-sub">Fees, paper fund, registers, other income and approved books &middot; last 12 months</span></div><button class="btn sm" type="button" data-viz-tbl="inc">Table</button></div><div class="viz" id="viz-inc"></div></div>
+            <div class="card viz-card"><div class="card-head"><div><h2>Income vs expenses</h2><span class="muted viz-sub">Expenses include salaries and approved books cost</span></div><button class="btn sm" type="button" data-viz-tbl="ie">Table</button></div><div class="viz" id="viz-ie"></div></div>
+            <div class="card viz-card viz-wide"><div class="card-head"><div><h2>Outstanding by class</h2><span class="muted viz-sub">Unpaid balance of each class right now</span></div><button class="btn sm" type="button" data-viz-tbl="cls">Table</button></div><div class="viz" id="viz-cls"></div></div>
+          </div>
+          <div id="viz-tip" class="viz-tip" hidden></div>
           <div class="grid-2">
             <div class="card">
               <div class="card-head"><h2>Class-wise Collection</h2></div>
@@ -1943,9 +1971,87 @@ function setView(v){
 window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
 function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, phones: renderPhones, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
 
+/* ---------- dashboard charts (sirf hisaab dekhne walon ke liye) ---------- */
+const kMoney = v => { const a = Math.abs(v); return (v < 0 ? "-" : "") + (a >= 100000 ? (a / 100000).toFixed(a >= 1e6 ? 0 : 1).replace(/\.0$/, "") + "L" : a >= 1000 ? Math.round(a / 1000) + "k" : String(Math.round(a))); };
+const niceMax = v => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+let vizTables = {}, vizShowTbl = {};
+const vizW = el => Math.max(300, Math.round((el.getBoundingClientRect().width || 588) - 28));   /* asal chaurai: likhai har screen par aik jaisi */
+const tickN = mx => { const lead = mx / Math.pow(10, Math.floor(Math.log10(mx))); return lead === 5 ? 5 : 4; };
+function vizMonths(){ const out = [], now = new Date(active.y, active.m, 1); for (let i = 11; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); } return out; }
+const mShort = k => { const [y, m] = k.split("-").map(Number); return MONTHS[m - 1].slice(0, 3) + (m === 1 ? " '" + String(y).slice(2) : ""); };
+function vizBars(el, data, opt){   /* data: [{l, v, tip}] — aik series, khari bars */
+  const W = vizW(el), H = 220, L = 44, R = 8, T = 14, B = 28, iw = W - L - R, ih = H - T - B;
+  const mx = niceMax(Math.max(0, ...data.map(d => d.v))), n = data.length, step = iw / n, bw = Math.min(26, step - 6), tn = tickN(mx);
+  let g = "";
+  for (let i = 0; i <= tn; i++){ const y = T + ih - ih * i / tn; g += `<line class="vz-grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${kMoney(mx * i / tn)}</text>`; }
+  const last = data.length - 1;
+  data.forEach((d, i) => { const x = L + step * i + (step - bw) / 2, h = Math.max(0, ih * d.v / mx), y = T + ih - h;
+    const path = h > 0 ? `M${x},${T + ih}V${y + Math.min(4, h)}Q${x},${y} ${x + Math.min(4, bw / 2)},${y}H${x + bw - Math.min(4, bw / 2)}Q${x + bw},${y} ${x + bw},${y + Math.min(4, h)}V${T + ih}Z` : "";
+    g += `<rect class="vz-hit" x="${L + step * i}" y="${T}" width="${step}" height="${ih}" data-tip="${esc(d.tip)}"/>${path ? `<path class="vz-bar" d="${path}" fill="var(--viz-1)" data-tip="${esc(d.tip)}"/>` : ""}`;
+    if (step >= 34 || i % 2 === last % 2) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(d.l)}</text>`;
+    if (i === last && d.v > 0) g += `<text class="vz-lbl" x="${x + bw / 2}" y="${y - 5}" text-anchor="middle">${kMoney(d.v)}</text>`; });
+  g += `<line class="vz-base" x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria)}">${g}</svg>`;
+}
+function vizLines(el, labels, series, opt){   /* series: [{name, color, vals}] */
+  const W = vizW(el), H = 230, L = 44, R = 74, T = 14, B = 28, iw = W - L - R, ih = H - T - B, n = labels.length;
+  const mx = niceMax(Math.max(0, ...series.flatMap(s => s.vals))), X = i => L + (n === 1 ? iw / 2 : iw * i / (n - 1)), Y = v => T + ih - ih * Math.max(0, v) / mx, tn = tickN(mx);
+  let g = "";
+  for (let i = 0; i <= tn; i++){ const y = T + ih - ih * i / tn; g += `<line class="vz-grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${kMoney(mx * i / tn)}</text>`; }
+  labels.forEach((l, i) => { if (iw / Math.max(1, n - 1) >= 34 || i % 2 === (n - 1) % 2) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+  g += `<line class="vz-base" x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}"/>`;
+  const ends = series.map(s => ({s, y: Y(s.vals[n - 1])})).sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  const over = ends.length ? ends[ends.length - 1].y - (T + ih - 6) : 0; if (over > 0) ends.forEach(e => { e.y -= over; });   /* naam neeche ki likhai par na chadhein */
+  series.forEach(s => { g += `<path d="${s.vals.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join("")}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<circle cx="${X(n - 1)}" cy="${Y(s.vals[n - 1])}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`; });
+  ends.forEach(e => { g += `<text class="vz-lbl" x="${X(n - 1) + 10}" y="${e.y + 4}">${esc(e.s.name)}</text>`; });
+  g += `<line id="${el.id}-x" class="vz-grid" x1="0" x2="0" y1="${T}" y2="${T + ih}" style="display:none;stroke:var(--muted)"/>`;
+  labels.forEach((l, i) => { const w = n > 1 ? iw / (n - 1) : iw; const tip = `<b>${esc(opt.full[i])}</b>` + series.map(s => `<div class="row"><span><i style="background:${s.color}"></i>${esc(s.name)}</span><span>${money(s.vals[i])}</span></div>`).join("");
+    g += `<rect class="vz-hit" x="${X(i) - w / 2}" y="${T}" width="${w}" height="${ih}" data-tip-html="${esc(tip)}" data-x="${X(i)}" data-line="${el.id}-x"/>`; });
+  el.innerHTML = `<div class="vz-legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria)}">${g}</svg>`;
+}
+function vizHBars(el, data, opt){   /* class-war, leti hui bars */
+  const rowH = 26, W = vizW(el), L = 96, R = 60, T = 4, H = T + data.length * rowH + 6, iw = W - L - R, mx = niceMax(Math.max(0, ...data.map(d => d.v)));
+  let g = "";
+  data.forEach((d, i) => { const y = T + i * rowH, w = Math.max(0, iw * d.v / mx), bh = 14, by = y + (rowH - bh) / 2;
+    g += `<text x="${L - 8}" y="${by + 11}" text-anchor="end" style="fill:var(--ink)">${esc(d.l)}</text>`;
+    g += `<rect class="vz-hit" x="0" y="${y}" width="${W}" height="${rowH}" data-tip="${esc(d.tip)}"/>`;
+    if (w > 0) g += `<path class="vz-bar" d="M${L},${by}H${L + w - Math.min(4, w)}Q${L + w},${by} ${L + w},${by + Math.min(4, w)}V${by + bh - Math.min(4, w)}Q${L + w},${by + bh} ${L + w - Math.min(4, w)},${by + bh}H${L}Z" fill="var(--viz-1)" data-tip="${esc(d.tip)}"/>`;
+    g += `<text x="${L + w + 6}" y="${by + 11}" style="fill:var(--ink)">${d.v ? kMoney(d.v) : "0"}</text>`; });
+  g += `<line class="vz-base" x1="${L}" x2="${L}" y1="${T}" y2="${H - 6}"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria)}">${g}</svg>`;
+}
+function vizTable(el, head, rows){ el.innerHTML = `<div class="table-wrap"><table class="t"><thead><tr>${head.map((h, i) => `<th${i ? ' class="r"' : ""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr class="row">${r.map((c, i) => `<td${i ? ' class="r money"' : ""}>${i ? money(c) : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function renderViz(){
+  const box = $("dash-viz"); if (!box || noMoneyView() || isTeacher() || !role) return;
+  /* class-war baqaya (students se, foran) */
+  const cl = groupByClass(students.filter(s => clsKey(s) !== PASSED)).map(g => ({l: g.cls, v: g.items.reduce((a, s) => a + Math.max(0, s.prevBalance), 0), n: g.items.filter(s => s.prevBalance > 0).length}));
+  cl.forEach(d => { d.tip = `<b>${esc(d.l)}</b><div class="row"><span>Outstanding</span><span>${money(d.v)}</span></div><div class="row"><span>Students owing</span><span>${d.n}</span></div>`; });
+  if (vizShowTbl.cls) vizTable($("viz-cls"), ["Class", "Outstanding"], cl.map(d => [d.l, d.v])); else vizHBars($("viz-cls"), cl, {aria: "Outstanding balance by class"});
+  if (!reportCache){ ["viz-inc", "viz-ie"].forEach(id => { $(id).innerHTML = `<div class="empty" style="padding:30px"><div class="spinner" style="margin:0 auto 8px"></div>Calculating…</div>`; }); if (!reportLoading) loadReport(); return; }
+  const ms = vizMonths(), rw = reportCache.rows, inc = ms.map(k => { const x = rw[k] || {}; return (x.fee || 0) + (x.paper || 0) + (x.other || 0) + (x.bookIn || 0); }), ex = ms.map(k => { const x = rw[k] || {}; return (x.salary || 0) + (x.exp || 0) + (x.bookOut || 0); });
+  const full = ms.map(k => monthName(k));
+  if (vizShowTbl.inc) vizTable($("viz-inc"), ["Month", "Income"], ms.map((k, i) => [full[i], inc[i]]));
+  else vizBars($("viz-inc"), ms.map((k, i) => ({l: mShort(k), v: inc[i], tip: `<b>${esc(full[i])}</b><div class="row"><span>Income</span><span>${money(inc[i])}</span></div>`})), {aria: "Income per month, last 12 months"});
+  if (vizShowTbl.ie) vizTable($("viz-ie"), ["Month", "Income", "Expenses", "Profit"], ms.map((k, i) => [full[i], inc[i], ex[i], inc[i] - ex[i]]));
+  else vizLines($("viz-ie"), ms.map(mShort), [{name: "Income", color: "var(--viz-1)", vals: inc}, {name: "Expenses", color: "var(--viz-2)", vals: ex}], {aria: "Income and expenses per month", full});
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-viz-tbl]"); if (!b) return; const k = b.dataset.vizTbl; vizShowTbl[k] = !vizShowTbl[k]; b.textContent = vizShowTbl[k] ? "Chart" : "Table"; renderViz(); });
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip],[data-tip-html]"), tip = $("viz-tip");
+  document.querySelectorAll(".viz line[id$='-x']").forEach(l => { l.style.display = "none"; });
+  if (!t || !t.closest(".viz")){ tip.hidden = true; return; }
+  tip.innerHTML = t.dataset.tipHtml || t.dataset.tip; tip.hidden = false;
+  if (t.dataset.line){ const l = document.getElementById(t.dataset.line); if (l){ l.setAttribute("x1", t.dataset.x); l.setAttribute("x2", t.dataset.x); l.style.display = ""; } }
+  const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+document.addEventListener("scroll", () => { const t = $("viz-tip"); if (t) t.hidden = true; }, true);
+window.addEventListener("resize", debounce(() => { if (view === "dashboard") renderViz(); }));
+
 /* ---------- dashboard ---------- */
 function renderDashboard(){
-  watchSent();
+  watchSent(); renderViz();
   if (isAdmin()){ const un = payments.filter(p => needsSend(p) && !sentMap[p.id]); $("dash-unsent").hidden = false; $("st-unsent").textContent = un.length;
     const byP = {}; un.forEach(p => { const k = p.byName || p.by || "?"; byP[k] = (byP[k] || 0) + 1; });
     $("st-unsent-sub").textContent = un.length ? Object.entries(byP).map(([k, v]) => `${k}: ${v}`).join(" · ") + " · tap to see" : "All receipts sent ✓"; }
@@ -3212,6 +3318,7 @@ async function loadReport(){
   if (reportDirty){ reportDirty = false; return loadReport(); }   // beech mein naya data aaya: purana hisaab na dikhao
   if (fresh) reportCache = fresh;
   if (view === "report") renderReport();
+  if (view === "dashboard") renderViz();
   if (reportFromCache){ reportFromCache = false; setTimeout(loadReport, 50); }   // phone mein save hisaab dikha diya, ab internet se taaza
   if (view === "partners") renderPartners();
   if (view === "books") renderBooks(true);
@@ -5096,7 +5203,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v109";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v110";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
