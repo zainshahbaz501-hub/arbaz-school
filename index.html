@@ -139,6 +139,17 @@ body.tch #rs-class{display:none;}
 .bell span{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 @media (max-width:600px){ .bell{width:34px;height:34px;} .bell svg{width:18px;height:18px;} .bell span{min-width:17px;height:17px;font-size:10.5px;} }
 .bell.ring svg{animation:bellr 1s ease 2;} @keyframes bellr{0%,100%{transform:rotate(0)}20%{transform:rotate(15deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-6deg)}}
+.acc-wrap{margin-top:10px;}
+.acc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.acc-chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.acc-chips button:hover{border-color:var(--brand);} .acc-chips button.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+.acc-panel{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface-2);display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.acc-panel h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;}
+.acc-panel ul{margin:0;padding:0;list-style:none;font-size:13.5px;} .acc-panel li{padding:3px 0 3px 22px;position:relative;line-height:1.4;}
+.acc-panel .yes li::before{content:"✓";position:absolute;left:2px;color:var(--good);font-weight:700;} .acc-panel .no li::before{content:"✕";position:absolute;left:3px;color:var(--bad);font-weight:700;}
+.acc-panel .yes h4{color:var(--good);} .acc-panel .no h4{color:var(--bad);}
+.acc-panel .acc-t{grid-column:1/-1;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;}
+@media (max-width:600px){ .acc-panel{grid-template-columns:1fr;} }
 .tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
 .tl-card{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;width:100%;}
 .tl-card:hover{border-color:var(--brand);}
@@ -1164,14 +1175,18 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
               </form>
               <div class="notice info" id="invite-panel" hidden style="margin-top:12px"></div>
               <p class="help" style="margin-top:10px">The person must sign in with this exact Google account. Every receipt records who collected it. <b>Teachers</b> are added in <a href="#tlist">Other &rarr; Teachers</a>.</p>
-              <div class="table-wrap" style="margin-top:6px"><table class="t" style="min-width:560px;font-size:13px"><thead><tr><th>Access</th><th>Can do</th><th>Cannot do</th></tr></thead><tbody>
-                <tr><td><b>Fee Collector (no Reports)</b></td><td>Same as Fee Collector</td><td>Everything a Fee Collector cannot do, plus <b>see Reports and Partners</b></td></tr>
-                <tr><td><b>Fee Collector</b></td><td>Collect fees, sell books, issue receipts, attendance, marks</td><td>Edit or delete anything, change fees or balances</td></tr>
-                <tr><td><b>Collect + Edit</b></td><td>Everything a Fee Collector can, plus add/edit students, fees and balances, expenses, income, book list, void receipts</td><td>Partners, staff access, History, waive fees, promote classes</td></tr>
-                <tr><td><b>Viewer</b></td><td>See everything</td><td>Change anything</td></tr>
-                <tr><td><b>Admin</b></td><td>Everything (same as owner)</td><td>&mdash;</td></tr>
-                <tr><td><b>Teacher</b><div class="muted" style="font-size:12px">(Other &rarr; Teachers)</div></td><td>Only their own class(es): student names, attendance, results, monthly report. A <b>subject teacher</b> enters marks only for their subject(s)</td><td>See any fee, dues, receipts, expenses, reports or other classes</td></tr>
-              </tbody></table></div>
+              <div class="acc-wrap">
+                <span class="muted" style="font-size:12.5px">Access levels:</span>
+                <div class="acc-chips" id="acc-chips">
+                  <button type="button" data-acc="clerk">Fee Collector (no Reports)</button>
+                  <button type="button" data-acc="collector">Fee Collector</button>
+                  <button type="button" data-acc="staff">Collect + Edit</button>
+                  <button type="button" data-acc="viewer">Viewer</button>
+                  <button type="button" data-acc="admin">Admin</button>
+                  <button type="button" data-acc="teacher">Teacher</button>
+                </div>
+                <div class="acc-panel" id="acc-panel" hidden></div>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="t" style="min-width:760px">
@@ -5044,7 +5059,25 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v103";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v104";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+/* Settings: har access ki tafseel sirf click par */
+const ACC_INFO = {
+  clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
+  collector: ["Fee Collector", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["Edit or delete entries", "Change fees or balances"]],
+  staff: ["Collect + Edit", ["Everything a Fee Collector can do", "Add / edit students, fees and balances", "Expenses, income and book list", "Void receipts"], ["Partners", "Staff access", "History", "Waive fees", "Promote classes"]],
+  viewer: ["Viewer", ["See everything"], ["Change anything"]],
+  admin: ["Admin", ["Everything (same as the owner)"], ["Nothing is blocked"]],
+  teacher: ["Teacher", ["Only their own classes", "Student names, attendance, results", "A subject teacher enters marks only for their subjects", "Added in Other → Teachers"], ["Any fee, dues or receipts", "Expenses and reports", "Other classes"]]
+};
+function showAcc(k){
+  const x = ACC_INFO[k], pn = $("acc-panel"); document.querySelectorAll("[data-acc]").forEach(b => b.classList.toggle("on", b.dataset.acc === k && !!x));
+  if (!x){ pn.hidden = true; return; }
+  pn.innerHTML = `<div class="acc-t">${esc(x[0])}<button type="button" class="btn sm" data-acc-close>Close</button></div><div class="yes"><h4>Can do</h4><ul>${x[1].map(t => `<li>${esc(t)}</li>`).join("")}</ul></div><div class="no"><h4>Cannot do</h4><ul>${x[2].map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+  pn.hidden = false;
+}
+$("acc-chips").addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (!b) return; showAcc(b.classList.contains("on") ? "" : b.dataset.acc); });
+$("acc-panel").addEventListener("click", e => { if (e.target.closest("[data-acc-close]")) showAcc(""); });
+$("staff-role").addEventListener("change", e => showAcc(e.target.value));
 function showAppVersion(){
   if (APP_VER !== "dev"){ $("app-ver").textContent = "App version " + APP_VER; return; }
   try{ caches.keys().then(k => { const v = (k.find(x => x.startsWith("aps-fees-")) || "").replace("aps-fees-", ""); $("app-ver").textContent = v ? "App version " + v : ""; }).catch(() => {}); }catch(e){}
