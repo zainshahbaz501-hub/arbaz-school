@@ -541,7 +541,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
       <a href="#mreport" data-view="mreport" class="tch-mr" hidden><svg class="i"><use href="#i-voucher"/></svg>Monthly Report</a>
       <a href="#other" data-view="other"><svg class="i"><use href="#i-grid"/></svg>Other</a>
     </nav>
-    <div class="side-foot"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span><span id="side-ver" style="margin-left:auto;opacity:.6;font-size:11px"></span></div>
+    <div class="side-foot"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span><span id="side-ver" style="margin-left:auto;padding-left:8px;opacity:.6;font-size:11px"></span></div>
   </aside>
 
   <div class="mainwrap">
@@ -5255,7 +5255,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v118";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v119";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
