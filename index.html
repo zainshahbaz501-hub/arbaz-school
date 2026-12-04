@@ -363,7 +363,7 @@ body.nc #at-save-bar, body.nc #at-allp,
 body.ro #add-book, body.ro #bk-buy, body.na [data-bk-ok], body.nc [data-bd-rcv], body.ro [data-edit-book], body.ro [data-del-book], body.nc [data-sell], body.nc #bk-sell-card,
 body.nrp .nav a[href="#report"], body.nrp .more-sheet a[href="#report"], body.nrp .bottomnav a[href="#report"]{display:none !important;}
 body.na #comp-card, body.na #dash-comp, body.na #comp-bell, body.tch #tile-phones, body.ro .ph-edit{display:none !important;}
-body.na #tile-appfiles, body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
+body.na #tile-appfiles, body.na #pv-card, body.na .pv-opt, body.nc #pb-card, body.nc .po-note, body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
 body.na #pf-waive, body.na [data-wv-undo], body.na #rp-waive-card,
 body.na .sent-col, body.na #pay-sent-f, body.na #dash-unsent,
 body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data-del-draw], body.na [data-edit-draw], body.na [data-pocket], body.na #pt-bulk, body.na #pt-runner-wrap{display:none !important;}
@@ -1174,8 +1174,12 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <div style="padding:12px 18px;border-top:1px solid var(--line)">
               <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="po-autofee" style="margin-top:3px"> <span><b style="color:var(--bad)">Automatic red fee alert</b><br><span class="muted">Every student with unpaid fee gets a red &ldquo;Fee pending: Rs &hellip;&rdquo; alert on the portal. It goes away by itself when the fee is paid.</span></span></label>
             </div>
-            <div style="padding:12px 18px;border-top:1px solid var(--line)">
-              <h3 style="margin:0 0 8px;font-size:15px">Send a note to selected students</h3>
+            <p class="help" id="po-note" style="margin:0 18px 14px">Portals update automatically when you (owner/admin) open the app, at most every 3 hours, and right away after you collect a fee or waive a fee for that student.</p>
+            <div class="list" id="po-list" hidden style="max-height:420px;overflow:auto"></div>
+          </div>
+          <div class="card" id="pb-card" style="margin-top:16px">
+            <div class="card-head"><div><h2>Send a note to selected students</h2><span class="muted" style="font-size:12.5px">The note shows on the parents&rsquo; portal right away.</span></div></div>
+            <div style="padding:4px 18px 16px">
               <div class="actions">
                 <select class="select" id="pb-filter" aria-label="Who"><option value="due">Fee pending (unpaid)</option><option value="month">Paid nothing this month</option><option value="all">All students with a link</option></select>
                 <select class="select" id="pb-class" aria-label="Class"><option value="">All classes</option></select>
@@ -1187,15 +1191,18 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--bad);font-weight:600"><input type="checkbox" id="pb-red" checked> Red alert</label>
               <div class="actions" style="margin-top:8px"><button class="btn primary" id="pb-send" type="button">Send to selected</button><button class="btn" id="pb-remove" type="button">Remove note from selected</button></div>
             </div>
-            <p class="help" id="po-note" style="margin:0 18px 14px">Portals update automatically when you (owner/admin) open the app, at most every 3 hours, and right away after you collect a fee or waive a fee for that student.</p>
-            <div class="list" id="po-list" hidden style="max-height:420px;overflow:auto"></div>
+          </div>
+          <div class="card" id="pv-card" style="margin-top:16px">
+            <div class="card-head"><div><h2>Are parents opening the portal?</h2><span class="muted" style="font-size:12.5px">Owner / admin only. Counted when a parent opens the link (once per 10 minutes per phone).</span></div><button class="btn sm" type="button" id="pv-reload">Refresh</button></div>
+            <div class="stats" id="pv-stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:0 18px 14px"></div>
+            <div id="pv-fail" style="padding:0 18px 16px"></div>
           </div>
           <h2 style="margin:18px 0 8px;font-size:16px">Send links to parents</h2>
           <div class="card">
             <div class="card-head"><div class="actions" style="flex:1">
               <input class="input" id="pl-q" placeholder="Search name, father or phone" style="max-width:260px">
               <select class="select" id="pl-class" aria-label="Class"></select>
-              <select class="select" id="pl-f" aria-label="Show"><option value="">All</option><option value="no">Not sent yet</option><option value="yes">Sent</option></select>
+              <select class="select" id="pl-f" aria-label="Show"><option value="">All</option><option value="no">Not sent yet</option><option value="yes">Sent</option><option value="never" class="pv-opt">Never opened by parents</option><option value="opened" class="pv-opt">Opened by parents</option></select>
             </div><span class="muted" id="pl-info"></span></div>
             <div class="list" id="pl-list"></div>
           </div>
@@ -1479,7 +1486,8 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
       <p class="help" style="margin-top:0">This private link shows the parents their child&rsquo;s fee, dues, receipts, attendance and results. It updates automatically. Only people who have the link can open it.</p>
       <input class="input" id="po-link" readonly style="font-size:12.5px">
       <div class="actions" style="margin-top:10px"><button class="btn wa" id="po-wa" type="button">Send on WhatsApp</button><button class="btn" id="po-copy" type="button">Copy link</button><button class="btn" id="po-open" type="button">Open</button></div>
-      <div class="po-adm">
+      <p class="help" id="po-seen" style="margin:10px 0 0"></p>
+      <div class="po-note">
       <label class="label" for="po-note-txt" style="margin-top:14px;display:block">Note for the parents <span class="muted">(shows on this child&rsquo;s portal)</span></label>
       <textarea class="input" id="po-note-txt" style="font-family:inherit;display:block;width:100%" rows="3" maxlength="600" placeholder="e.g. Please pay the pending fee by 10th. / Ali is doing very well in Maths."></textarea>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--bad);font-weight:600"><input type="checkbox" id="po-note-red"> Red alert (important / fee warning)</label>
@@ -1924,7 +1932,7 @@ function startSync(){
     clearTimeout(timer); loaded = true;
     if (canWrite) notice("", "");
     syncStatus();
-    students = snap.docs.map(d => { const x = d.data() || {}; return { id: d.id, name: String(x.name || ""), father: String(x.father || ""), phone: String(x.phone || ""), portal: String(x.portal || ""), portalNote: String(x.portalNote || ""), portalNoteAt: String(x.portalNoteAt || ""), portalNoteRed: !!x.portalNoteRed, cls: String(x.cls || ""),
+    students = snap.docs.map(d => { const x = d.data() || {}; return { id: d.id, name: String(x.name || ""), father: String(x.father || ""), phone: String(x.phone || ""), portal: String(x.portal || ""), portalNote: String(x.portalNote || ""), portalNoteAt: String(x.portalNoteAt || ""), portalNoteRed: !!x.portalNoteRed, portalOld: Array.isArray(x.portalOld) ? x.portalOld.map(String) : [], cls: String(x.cls || ""),
       tuition: Number(x.tuition) || 0, prevBalance: Number(x.prevBalance) || 0, order: Number(x.order) || 0,
       charges: x.charges && typeof x.charges === "object" ? x.charges : {}, received: x.received && typeof x.received === "object" ? x.received : {} }; })
       .sort((a,b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -4686,14 +4694,16 @@ function portalMsg(s){
 async function ensurePortal(s, reset){
   if (s.portal && !reset) return s.portal;
   const t = newToken(), old = s.portal;
-  const b = db.batch(); b.update(col("students").doc(s.id), {portal: t}); if (old) b.delete(col("portal").doc(old));
-  await b.commit(); s.portal = t;
+  const po = old ? [old, ...(s.portalOld || [])].slice(0, 5) : (s.portalOld || []);   /* purane link yaad: koi purana link khole to pata chale kis ka tha */
+  const b = db.batch(); b.update(col("students").doc(s.id), old ? {portal: t, portalOld: po} : {portal: t}); if (old) b.delete(col("portal").doc(old));
+  await b.commit(); s.portal = t; s.portalOld = po;
   audit(reset ? "Parent portal link reset" : "Parent portal link created", `${s.name} (${s.cls})`, "");
   return t;
 }
 function openPortal(s){
   poSid = s.id; $("po-who").textContent = `${s.name} · ${s.cls}`; $("po-link").value = portalUrl(s.portal); $("po-status").textContent = "";
   $("po-note-txt").value = s.portalNote || ""; $("po-note-red").checked = !!s.portalNoteRed; $("po-status").textContent = s.portalNote && s.portalNoteAt ? "Note saved on " + s.portalNoteAt : "";
+  $("po-seen").innerHTML = isAdmin() && pvLoaded ? pvLine(s.portal) : "";
   closeAll(); $("portal-modal").hidden = false;
 }
 $("pf-portal").addEventListener("click", async () => {
@@ -4723,14 +4733,18 @@ $("po-all").addEventListener("click", async () => {
     toast("Links created. Updating portals…", 4000); await portalSyncAll(true); renderSettings();
   }catch(e){ notice("err", String(e && e.code).includes("permission") ? "Not saved: the Firebase rules need to be updated." : "Could not create the links."); }
 });
+/* principal (admin nahi) ka note: student par + pnote/{token} (waldain ka page isay seedha parhta hai; portal ka hisaab principal nahi badal sakta) */
+const noteFill = (s, t) => String(t || "").replace(/\{name\}/g, s.name).replace(/\{due\}/g, money(Math.max(0, dueNow(s))));
+const pnoteSet = (b, s, txt, red) => b.set(col("pnote").doc(s.portal), {text: noteFill(s, txt).slice(0, 700), at: new Date().toISOString(), red: !!red, by: (me.email || "").toLowerCase()});
 async function savePortalNote(txt){
-  const s = byId(poSid); if (!s || !isAdmin() || !needOnline()) return;
+  const s = byId(poSid); if (!s || !canCollect || !s.portal || !needOnline()) return;
   txt = txt.trim().slice(0, 600); const at = txt ? todayISO() : "", red = !!txt && $("po-note-red").checked;
   try{
-    await saveWrite(col("students").doc(s.id).update({portalNote: txt, portalNoteAt: at, portalNoteRed: red}), "Note");
+    if (isAdmin()) await saveWrite(col("students").doc(s.id).update({portalNote: txt, portalNoteAt: at, portalNoteRed: red}), "Note");
+    else { const b = db.batch(); b.update(col("students").doc(s.id), {portalNote: txt, portalNoteAt: at, portalNoteRed: red}); pnoteSet(b, s, txt, red); await saveWrite(b.commit(), "Note"); }
     s.portalNote = txt; s.portalNoteAt = at; s.portalNoteRed = red;
     audit(txt ? "Parent portal note saved" : "Parent portal note removed", `${s.name} (${s.cls})`, txt);
-    await portalSyncOne(s.id); $("po-note-txt").value = txt;
+    if (isAdmin()) await portalSyncOne(s.id); $("po-note-txt").value = txt;
     $("po-status").textContent = txt ? "Note saved. The parents can see it now." : "Note removed."; toast(txt ? "Note saved" : "Note removed");
   }catch(e){ notice("err", "Could not save the note."); }
 }
@@ -4782,16 +4796,17 @@ function renderPb(keep){
 $("pb-list").addEventListener("change", e => { const b = e.target.closest("[data-pb]"); if (!b) return; b.checked ? pbSel.add(b.dataset.pb) : pbSel.delete(b.dataset.pb); renderPb(true); });
 $("pb-tpl").addEventListener("click", () => { $("pb-text").value = "Dear Parent, the fee of {name} is pending: {due}. Please pay at the earliest to avoid a late fee. Thank you."; $("pb-red").checked = true; });
 async function pbApply(txt){
-  if (!isAdmin() || !needOnline()) return;
+  if (!canCollect || !needOnline()) return;
   const list = pbPool().filter(s => pbSel.has(s.id));
   if (!list.length){ toast("Select at least one student"); return; }
   txt = txt.trim().slice(0, 600); const at = txt ? todayISO() : "", red = !!txt && $("pb-red").checked;
   const ok = await confirmBox(txt ? "Send this note?" : "Remove the note?", txt ? `${list.length} students will see this note${red ? " as a RED alert" : ""} on their portal.` : `The note will be removed for ${list.length} students.`, txt ? "Yes, send" : "Yes, remove"); if (!ok) return;
   try{
-    for (let i = 0; i < list.length; i += 400){ const b = db.batch(); list.slice(i, i + 400).forEach(s => b.update(col("students").doc(s.id), {portalNote: txt, portalNoteAt: at, portalNoteRed: red})); await saveWrite(b.commit(), "Notes"); }
+    const adm = isAdmin(), step = adm ? 400 : 200;
+    for (let i = 0; i < list.length; i += step){ const b = db.batch(); list.slice(i, i + step).forEach(s => { b.update(col("students").doc(s.id), {portalNote: txt, portalNoteAt: at, portalNoteRed: red}); if (!adm) pnoteSet(b, s, txt, red); }); await saveWrite(b.commit(), "Notes"); }
     list.forEach(s => { s.portalNote = txt; s.portalNoteAt = at; s.portalNoteRed = red; });
     audit(txt ? "Portal note sent to many" : "Portal note removed from many", `${list.length} students`, txt);
-    const n = await portalWrite(list, await portalCtx(null, null));
+    const n = adm ? await portalWrite(list, await portalCtx(null, null)) : list.length;
     toast(txt ? `Note sent to ${n} portals` : `Note removed from ${n} portals`, 3500); renderPb(true);
   }catch(e){ notice("err", "Could not save the notes."); }
 }
@@ -4800,17 +4815,22 @@ $("pb-remove").addEventListener("click", () => pbApply(""));
 /* principal / staff bhi links bhej sakein (sirf bhejna, badalna nahi) */
 let plSent = {}; try{ plSent = JSON.parse(localStorage.getItem("abz_plsent") || "{}"); }catch(e){}
 function renderPLinks(){
-  if (isAdmin()){ renderPortalList(); renderComplaints(); }
+  if (isAdmin()){ renderPortalList(); renderComplaints(); loadVisits(); } else if (canCollect) renderPb(true);
+  renderPLinksList();
+}
+function renderPLinksList(){
+  if (!isAdmin()) document.querySelectorAll("#pl-f .pv-opt").forEach(o => o.remove());
   const sel = $("pl-class"), cur = sel.value, withL = students.filter(s => s.portal);
   sel.innerHTML = `<option value="">All classes</option>` + groupByClass(withL).map(g => `<option${g.cls === cur ? " selected" : ""}>${esc(g.cls)}</option>`).join("");
   const q = $("pl-q").value.trim().toLowerCase(), c = sel.value, f = $("pl-f").value;
-  const list = withL.filter(s => (!c || clsKey(s) === c) && (!q || [s.name, s.father, s.phone].join(" ").toLowerCase().includes(q)) && (!f || (f === "yes") === !!plSent[s.portal]));
+  const list = withL.filter(s => (!c || clsKey(s) === c) && (!q || [s.name, s.father, s.phone].join(" ").toLowerCase().includes(q))
+    && (!f || (f === "never" ? !pvMap[s.portal] : f === "opened" ? !!pvMap[s.portal] : (f === "yes") === !!plSent[s.portal])));
   $("pl-info").textContent = `${withL.filter(s => plSent[s.portal]).length} of ${withL.length} sent from this device`;
-  $("pl-list").innerHTML = list.map(s => `<div class="list-item"><div class="name-cell" style="flex:1"><b>${esc(s.name)}</b><span>${esc(s.cls)}${s.father ? " · " + esc(s.father) : ""} · ${s.phone ? esc(s.phone) : "<i>no phone</i>"}</span></div>
+  $("pl-list").innerHTML = list.map(s => `<div class="list-item"><div class="name-cell" style="flex:1"><b>${esc(s.name)}</b><span>${esc(s.cls)}${s.father ? " · " + esc(s.father) : ""} · ${s.phone ? esc(s.phone) : "<i>no phone</i>"}</span>${isAdmin() && pvLoaded ? pvLine(s.portal) : ""}</div>
     <div class="actions"><button class="btn sm wa" type="button" data-pl-wa="${esc(s.id)}">${plSent[s.portal] ? "Sent ✓ (again)" : "WhatsApp"}</button><button class="btn sm" type="button" data-pl-copy="${esc(s.id)}">Copy</button></div></div>`).join("")
     || `<div class="empty">${withL.length ? "Nobody in this list." : "No links yet. The owner creates them from Settings &rarr; Parent Portal."}</div>`;
 }
-["pl-q", "pl-class", "pl-f"].forEach(id => $(id).addEventListener("input", renderPLinks));
+["pl-q", "pl-class", "pl-f"].forEach(id => $(id).addEventListener("input", renderPLinksList));
 $("pl-list").addEventListener("click", async e => {
   const w = e.target.closest("[data-pl-wa]"), cp = e.target.closest("[data-pl-copy]"), s = byId((w || cp || {}).dataset ? (w || cp).dataset.plWa || (w || cp).dataset.plCopy : "");
   if (!s || !s.portal) return;
@@ -4822,6 +4842,31 @@ $("pl-list").addEventListener("click", async e => {
   renderPLinks();
 });
 $("po-refresh").addEventListener("click", () => { if (needOnline()) portalSyncAll(true); });
+/* waldain ne portal kab khola (pvisit/{token}) aur ghalat / purana link (pfail/{din}): sirf owner/admin */
+let pvMap = {}, pvFails = [], pvLoaded = false, pvAt = 0;
+const agoTxt = t => { const m = Math.max(0, Math.round((Date.now() - t.getTime()) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : Math.round(m / 1440) + " days ago"; };
+const pvLine = t => { const v = pvMap[t]; return v ? `<span style="color:var(--good)">Parents opened ${agoTxt(v.at)} · ${v.n} time${v.n === 1 ? "" : "s"}</span>` : `<span style="color:var(--bad)">Parents have not opened it yet</span>`; };
+async function loadVisits(force){
+  if (!db || !isAdmin() || (!force && Date.now() - pvAt < 5 * 60000)){ if (pvLoaded) renderVisits(); return; }
+  pvAt = Date.now();
+  try{
+    const [v, f] = await Promise.all([col("pvisit").get(), col("pfail").get()]);
+    pvMap = {}; v.docs.forEach(d => { const x = d.data({serverTimestamps: "estimate"}) || {}; if (x.at && x.at.toDate) pvMap[d.id] = {at: x.at.toDate(), n: Number(x.n) || 1}; });
+    pvFails = f.docs.map(d => { const x = d.data({serverTimestamps: "estimate"}) || {}; return {day: d.id, at: x.at && x.at.toDate ? x.at.toDate() : null, n: Number(x.n) || 0, last: String(x.last || "")}; }).filter(x => x.at).sort((a, b) => b.at - a.at);
+    pvLoaded = true; renderVisits(); if (view === "plinks") renderPLinksList();
+  }catch(e){ $("pv-stats").innerHTML = `<div class="muted">Could not load. ${String(e && e.code).includes("permission") ? "The Firebase rules need to be updated." : "Check the internet."}</div>`; }
+}
+function renderVisits(){
+  const withL = students.filter(s => s.portal), now = Date.now(), day = 864e5;
+  const today = withL.filter(s => pvMap[s.portal] && now - pvMap[s.portal].at < day).length, week = withL.filter(s => pvMap[s.portal] && now - pvMap[s.portal].at < 7 * day).length, never = withL.filter(s => !pvMap[s.portal]).length;
+  const card = (l, v, sub, cls, f) => `<a class="card stat ${cls}" href="#plinks" data-pv-f="${f}" style="text-decoration:none;color:inherit;padding:14px 16px"><span class="stat-label">${l}</span><span class="stat-value">${v}</span><span class="stat-sub">${sub}</span></a>`;
+  $("pv-stats").innerHTML = card("Opened in last 24 h", today, "parents", "", "opened") + card("Opened in last 7 days", week, "parents", "", "opened") + card("Never opened", never, `of ${withL.length} links · tap to see`, never ? "alert" : "", "never");
+  const fl = pvFails.filter(x => now - x.at < 7 * day);
+  $("pv-fail").innerHTML = fl.length ? `<div class="notice err" style="margin:0"><b>Someone tried to open an old or wrong link</b> (last 7 days):<br>${fl.map(x => { const s = students.find(y => y.portal === x.last || (y.portalOld || []).includes(x.last)); return `${fmtDate(x.at.toISOString().slice(0, 10))}: ${x.n} time${x.n === 1 ? "" : "s"}${s ? ` · last one was <b>${esc(s.name)}</b> (${esc(s.cls)})${s.portal === x.last ? "" : " &ndash; an old link, send the new one"}` : ""}`; }).join("<br>")}</div>`
+    : `<p class="muted" style="margin:0;font-size:13px">No failed attempts with an old or wrong link in the last 7 days. (If a parent&rsquo;s internet blocks the page, nothing can reach the school, so ask them if they say it does not open.)</p>`;
+}
+$("pv-reload").addEventListener("click", () => loadVisits(true));
+$("pv-stats").addEventListener("click", e => { const a = e.target.closest("[data-pv-f]"); if (!a) return; e.preventDefault(); $("pl-f").value = a.dataset.pvF; renderPLinksList(); $("pl-list").scrollIntoView({behavior: "smooth", block: "start"}); });
 
 function renderPortalList(){
   const st = $("pt-stat"); if (!st) return; loadPortalNotice(); renderPb(true);
@@ -5270,7 +5315,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v123";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v124";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
@@ -5450,7 +5495,7 @@ async function checkAccess(u){
     if (ownerEmail === email) r = "owner";
     else { let sd = await db.collection("staff").doc(email).get();
       /* phone ki purani yaad (cache) mein "entry nahi" ho sakti hai: seedha server se dobara poochho */
-      if (!sd.exists || sd.metadata.fromCache){ try{ sd = await db.collection("staff").doc(email).get({source: "server"}); }catch(e2){ if (!sd.exists) throw e2; } }
+      if (!sd.exists || (sd.metadata && sd.metadata.fromCache)){ try{ sd = await db.collection("staff").doc(email).get({source: "server"}); }catch(e2){ if (!sd.exists) throw e2; } }
       if (sd.exists){ r = String(sd.data().role || "viewer"); tClasses = Array.isArray(sd.data().classes) ? sd.data().classes.map(String) : []; tAssign = teacherAssign(sd.data()); tAtt = teacherAtt(sd.data()); tMR = sd.data().mreport === true; } }
     if (!r){ lastAuthErr = "no staff entry for this email"; authScreen("denied"); return; }
     enterApp(r, u.displayName || email);

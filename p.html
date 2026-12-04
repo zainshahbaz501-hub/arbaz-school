@@ -92,6 +92,18 @@ button.btn{border:1.5px solid #1d3a5c;font-family:inherit;cursor:pointer;}
   const cfg = window.FIREBASE_CONFIG || {};
   const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/portal/${token}?key=${cfg.apiKey}`;
   const cacheKey = "abz_portal_" + token;
+  const DOCS = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents`;
+  /* principal ka note (pnote/{token}): agar portal ke baad likha gaya ho to wahi dikhao */
+  const pnoteP = fetch(`${DOCS}/pnote/${token}?key=${cfg.apiKey}`, {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.fields) return null; const f = j.fields; return {text: (f.text || {}).stringValue || "", at: (f.at || {}).stringValue || "", red: !!(f.red || {}).booleanValue};
+  }).catch(() => null);
+  /* school ko pata chale: parent ne kab khola (10 minute mein aik dafa), ya ghalat/purana link (din mein aik dafa) */
+  function ping(path, extra){
+    const body = {writes: [{update: {name: `projects/${cfg.projectId}/databases/(default)/documents/${path}`, fields: extra || {}}, updateMask: {fieldPaths: Object.keys(extra || {})},
+      updateTransforms: [{fieldPath: "at", setToServerValue: "REQUEST_TIME"}, {fieldPath: "n", increment: {integerValue: "1"}}]}]};
+    return fetch(`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents:commit?key=${cfg.apiKey}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).catch(() => {});
+  }
+  function once(key, ms){ try{ const t = Number(localStorage.getItem(key) || 0); if (Date.now() - t < ms) return false; localStorage.setItem(key, String(Date.now())); }catch(e){} return true; }
   let notice = null;
   function show(d, offline){
     const paid = !(d.due > 0);
@@ -175,12 +187,16 @@ button.btn{border:1.5px solid #1d3a5c;font-family:inherit;cursor:pointer;}
   fetch(url, {cache: "no-store"}).then(r => {
     if (r.status === 404 || r.status === 403) throw new Error("gone");
     if (!r.ok) throw new Error("net"); return r.json();
-  }).then(j => noticeP.then(() => j)).then(j => {
+  }).then(j => Promise.all([noticeP, pnoteP]).then(([, pn]) => [j, pn])).then(([j, pn]) => {
     const d = JSON.parse(((j.fields || {}).json || {}).stringValue || "null"); if (!d) throw new Error("gone");
+    const pAt = ((j.fields || {}).at || {}).stringValue || "";
+    if (pn && pn.at && pn.at > pAt){ d.note = pn.text; d.noteRed = !!pn.text && pn.red; d.noteAt = pn.text ? pn.at.slice(0, 10) : ""; }
+    if (once("abz_pv_" + token, 10 * 60000)) ping("pvisit/" + token);
     try{ localStorage.setItem(cacheKey, JSON.stringify(d)); }catch(e){}
     show(d, false);
   }).catch(e => {
-    if (e.message === "gone"){ try{ localStorage.removeItem(cacheKey); }catch(x){} fail("This link is not active any more.<br>Please contact the school for the new link."); }
+    if (e.message === "gone"){ try{ localStorage.removeItem(cacheKey); }catch(x){}
+      if (token && once("abz_pf_" + token, 864e5)){ const x = new Date(); ping("pfail/" + x.getUTCFullYear() + "-" + (x.getUTCMonth() + 1) + "-" + x.getUTCDate(), {last: {stringValue: token.slice(0, 60)}}); } fail("This link is not active any more.<br>Please contact the school for the new link."); }
     else if (cached) show(cached, true);
     else fail("Could not load. Please check your internet and try again.");
   });
