@@ -605,6 +605,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <div class="card stat"><span class="stat-label">Total students</span><span class="stat-value" id="st-students">—</span><span class="stat-sub" id="st-classes">&nbsp;</span></div>
             <div class="card stat"><span class="stat-label">Monthly tuition</span><span class="stat-value money" id="st-monthly">—</span><span class="stat-sub" id="st-free">&nbsp;</span></div>
             <div class="card stat alert"><span class="stat-label">Defaulters</span><span class="stat-value" id="st-defaulters">—</span><span class="stat-sub" id="st-def-pct">&nbsp;</span></div>
+            <a class="card stat alert" id="dash-fail" href="#plinks" style="text-decoration:none;color:inherit" hidden><span class="stat-label">Could not open a link / log in</span><span class="stat-value" id="st-fail">0</span><span class="stat-sub">Last 7 days &middot; tap to see who</span></a>
             <a class="card stat alert" id="dash-comp" href="#plinks" style="text-decoration:none;color:inherit" hidden><span class="stat-label">New complaints from parents</span><span class="stat-value" id="st-comp">0</span><span class="stat-sub">Open Parent Portal to reply</span></a>
             <a class="card stat alert" id="dash-unsent" href="#collect" style="text-decoration:none;color:inherit" hidden><span class="stat-label">Receipts not sent to parents</span><span class="stat-value" id="st-unsent">0</span><span class="stat-sub" id="st-unsent-sub">&nbsp;</span></a>
             <div class="card stat" id="dash-month"><span class="stat-label">Month</span><span class="stat-value" id="st-month" style="font-size:19px">—</span><span class="stat-sub" id="st-month-state">&nbsp;</span></div>
@@ -1193,7 +1194,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             </div>
           </div>
           <div class="card" id="pv-card" style="margin-top:16px">
-            <div class="card-head"><div><h2>Are parents opening the portal?</h2><span class="muted" style="font-size:12.5px">Owner / admin only. Counted when a parent opens the link (once per 10 minutes per phone).</span></div><button class="btn sm" type="button" id="pv-reload">Refresh</button></div>
+            <div class="card-head"><div><h2>Are links opening?</h2><span class="muted" style="font-size:12.5px">Owner / admin only. Parents: counted when they open their link (once per 10 minutes per phone). Below: anyone (parent, teacher, principal / staff) whose link or login did not work.</span></div><button class="btn sm" type="button" id="pv-reload">Refresh</button></div>
             <div class="stats" id="pv-stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:0 18px 14px"></div>
             <div id="pv-fail" style="padding:0 18px 16px"></div>
           </div>
@@ -2112,11 +2113,11 @@ $("af-dl").addEventListener("click", async () => {
 
 /* ---------- dashboard ---------- */
 function renderDashboard(){
-  watchSent(); renderViz();
+  watchSent(); renderViz(); if (isAdmin()) loadFails();
   if (isAdmin()){ const un = payments.filter(p => needsSend(p) && !sentMap[p.id]); $("dash-unsent").hidden = false; $("st-unsent").textContent = un.length;
     const byP = {}; un.forEach(p => { const k = p.byName || p.by || "?"; byP[k] = (byP[k] || 0) + 1; });
     $("st-unsent-sub").textContent = un.length ? Object.entries(byP).map(([k, v]) => `${k}: ${v}`).join(" · ") + " · tap to see" : "All receipts sent ✓"; }
-  { const box = $("dash-month").parentElement, vis = [...box.children].filter(x => !x.hidden); vis.forEach(x => x.classList.toggle("odd-last", vis.length % 2 === 1 && x === vis[vis.length - 1])); }   /* phone: akela aakhri dabba poori chaurai */
+  fixOdd();
   const n = new Date();
   $("dash-sub").textContent = `${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()} · ${mlabel()} overview`;
   $("hero-label").textContent = "Collected in " + mlabel();
@@ -4861,10 +4862,30 @@ function renderVisits(){
   const today = withL.filter(s => pvMap[s.portal] && now - pvMap[s.portal].at < day).length, week = withL.filter(s => pvMap[s.portal] && now - pvMap[s.portal].at < 7 * day).length, never = withL.filter(s => !pvMap[s.portal]).length;
   const card = (l, v, sub, cls, f) => `<a class="card stat ${cls}" href="#plinks" data-pv-f="${f}" style="text-decoration:none;color:inherit;padding:14px 16px"><span class="stat-label">${l}</span><span class="stat-value">${v}</span><span class="stat-sub">${sub}</span></a>`;
   $("pv-stats").innerHTML = card("Opened in last 24 h", today, "parents", "", "opened") + card("Opened in last 7 days", week, "parents", "", "opened") + card("Never opened", never, `of ${withL.length} links · tap to see`, never ? "alert" : "", "never");
-  const fl = pvFails.filter(x => now - x.at < 7 * day);
-  $("pv-fail").innerHTML = fl.length ? `<div class="notice err" style="margin:0"><b>Someone tried to open an old or wrong link</b> (last 7 days):<br>${fl.map(x => { const s = students.find(y => y.portal === x.last || (y.portalOld || []).includes(x.last)); return `${fmtDate(x.at.toISOString().slice(0, 10))}: ${x.n} time${x.n === 1 ? "" : "s"}${s ? ` · last one was <b>${esc(s.name)}</b> (${esc(s.cls)})${s.portal === x.last ? "" : " &ndash; an old link, send the new one"}` : ""}`; }).join("<br>")}</div>`
-    : `<p class="muted" style="margin:0;font-size:13px">No failed attempts with an old or wrong link in the last 7 days. (If a parent&rsquo;s internet blocks the page, nothing can reach the school, so ask them if they say it does not open.)</p>`;
+  $("pv-fail").innerHTML = failHTML(true);
 }
+/* teeno qism: parent ka portal, teacher ka link, staff / principal ka login */
+function failHTML(full){
+  const now = Date.now(), fl = pvFails.filter(x => now - x.at < 7 * 864e5);
+  if (!fl.length) return full ? `<p class="muted" style="margin:0;font-size:13px">Nobody had a problem opening a link or logging in during the last 7 days. (If someone&rsquo;s internet blocks the page, nothing can reach the school, so ask them if they say it does not open.)</p>` : "";
+  const row = x => {
+    const kind = x.day.endsWith("_teacher") ? "teacher" : x.day.endsWith("_staff") ? "staff" : "parent", when = fmtDate(x.at.toISOString().slice(0, 10)), times = `${x.n} time${x.n === 1 ? "" : "s"}`;
+    if (kind === "staff") return `${when}: <b>Login refused</b> ${times} &middot; last: <b>${esc(x.last)}</b> (this Google account has no access; add it in Settings &amp; Staff if it should)`;
+    if (kind === "teacher"){ const t = teachers.find(y => y.tlink === x.last); return `${when}: <b>Teacher link did not open</b> ${times}${t ? ` &middot; <b>${esc(t.name)}</b>` : " &middot; an old or removed teacher link (send the new link from Other &rarr; Teachers)"}`; }
+    const s = students.find(y => y.portal === x.last || (y.portalOld || []).includes(x.last));
+    return `${when}: <b>Parent link did not open</b> ${times}${s ? ` &middot; <b>${esc(s.name)}</b> (${esc(s.cls)})${s.portal === x.last ? "" : " &ndash; an old link, send the new one"}` : " &middot; old or wrong link"}`;
+  };
+  return `<div class="notice err" style="margin:0"><b>Someone could not open a link or log in</b> (last 7 days):<br>${fl.map(row).join("<br>")}</div>`;
+}
+/* dashboard (owner/admin): sirf pfail (chhota) parho, 10 minute mein aik dafa */
+let failAt = 0;
+async function loadFails(){
+  if (!db || !isAdmin() || Date.now() - failAt < 10 * 60000){ showDashFail(); return; } failAt = Date.now();
+  try{ const f = await col("pfail").get(); pvFails = f.docs.map(d => { const x = d.data({serverTimestamps: "estimate"}) || {}; return {day: d.id, at: x.at && x.at.toDate ? x.at.toDate() : null, n: Number(x.n) || 0, last: String(x.last || "")}; }).filter(x => x.at).sort((a, b) => b.at - a.at); }catch(e){}
+  showDashFail();
+}
+function fixOdd(){ const box = $("dash-month").parentElement, vis = [...box.children].filter(x => !x.hidden); vis.forEach(x => x.classList.toggle("odd-last", vis.length % 2 === 1 && x === vis[vis.length - 1])); }   /* phone: akela aakhri dabba poori chaurai */
+function showDashFail(){ const el = $("dash-fail"); if (!el) return; const n = pvFails.filter(x => Date.now() - x.at < 7 * 864e5).reduce((a, x) => a + x.n, 0); el.hidden = !isAdmin() || !n; $("st-fail").textContent = n; fixOdd(); }
 $("pv-reload").addEventListener("click", () => loadVisits(true));
 $("pv-stats").addEventListener("click", e => { const a = e.target.closest("[data-pv-f]"); if (!a) return; e.preventDefault(); $("pl-f").value = a.dataset.pvF; renderPLinksList(); $("pl-list").scrollIntoView({behavior: "smooth", block: "start"}); });
 
@@ -5315,7 +5336,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v124";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v125";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
@@ -5482,6 +5503,15 @@ $("auth-body").addEventListener("click", async e => {
 });
 $("sign-out").addEventListener("click", async () => { dropTLink(); await firebase.auth().signOut(); location.reload(); });
 
+/* kisi ka link / login na khula: owner ko pata chale (pfail/{din}_teacher / _staff; din mein aik dafa har banda) */
+function reportFail(kind, last){
+  try{
+    if (!db || !last) return; const x = new Date(), day = x.getUTCFullYear() + "-" + (x.getUTCMonth() + 1) + "-" + x.getUTCDate(), key = "abz_fail_" + kind + "_" + last + "_" + day;
+    try{ if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); }catch(e){}
+    const FV = firebase.firestore.FieldValue;
+    col("pfail").doc(day + "_" + kind).set({at: FV.serverTimestamp(), n: FV.increment(1), last: String(last).slice(0, 60)}, {merge: true}).catch(() => {});
+  }catch(e){}
+}
 async function checkAccess(u){
   me = u;
   if (!u){ authScreen("login"); return; }
@@ -5497,7 +5527,7 @@ async function checkAccess(u){
       /* phone ki purani yaad (cache) mein "entry nahi" ho sakti hai: seedha server se dobara poochho */
       if (!sd.exists || (sd.metadata && sd.metadata.fromCache)){ try{ sd = await db.collection("staff").doc(email).get({source: "server"}); }catch(e2){ if (!sd.exists) throw e2; } }
       if (sd.exists){ r = String(sd.data().role || "viewer"); tClasses = Array.isArray(sd.data().classes) ? sd.data().classes.map(String) : []; tAssign = teacherAssign(sd.data()); tAtt = teacherAtt(sd.data()); tMR = sd.data().mreport === true; } }
-    if (!r){ lastAuthErr = "no staff entry for this email"; authScreen("denied"); return; }
+    if (!r){ lastAuthErr = "no staff entry for this email"; reportFail("staff", email); authScreen("denied"); return; }
     enterApp(r, u.displayName || email);
   }catch(err){
     lastAuthErr = String((err && (err.code || err.message)) || "error").slice(0, 80);
@@ -5514,13 +5544,14 @@ async function linkAccess(u, token){
     if (!u){ await firebase.auth().signInAnonymously(); return; }   /* onAuthStateChanged dobara aayega */
     await Promise.race([col("tsess").doc(u.uid).set({token, at: new Date().toISOString()}), new Promise(r => setTimeout(r, 6000))]);
     const k = await col("tkeys").doc(token).get();
-    if (!k.exists){ authScreen("linkgone"); return; }
+    if (!k.exists){ reportFail("teacher", token); authScreen("linkgone"); return; }
     const x = k.data() || {};
     me = {uid: u.uid, email: "link:" + token, displayName: String(x.name || "Teacher"), isLink: true};
     tClasses = Array.isArray(x.classes) ? x.classes.map(String) : []; tAssign = teacherAssign(x); tAtt = teacherAtt(x); tMR = x.mreport === true;
     enterApp("teacher", me.displayName);
   }catch(err){
     const c = String(err && err.code);
+    if (!c.includes("network") && !c.includes("unavailable")) reportFail("teacher", token);
     authScreen(c.includes("admin-restricted") || c.includes("operation-not-allowed") ? "linkoff" : c.includes("permission") ? "linkgone" : "error");
   }
 }
