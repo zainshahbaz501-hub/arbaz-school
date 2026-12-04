@@ -354,7 +354,7 @@ body.nc #at-save-bar, body.nc #at-allp,
 body.ro #add-book, body.ro #bk-buy, body.na [data-bk-ok], body.nc [data-bd-rcv], body.ro [data-edit-book], body.ro [data-del-book], body.nc [data-sell], body.nc #bk-sell-card,
 body.nrp .nav a[href="#report"], body.nrp .more-sheet a[href="#report"], body.nrp .bottomnav a[href="#report"]{display:none !important;}
 body.na #comp-card, body.na #dash-comp, body.na #comp-bell, body.tch #tile-phones, body.ro .ph-edit{display:none !important;}
-body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
+body.na #tile-appfiles, body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
 body.na #pf-waive, body.na [data-wv-undo], body.na #rp-waive-card,
 body.na .sent-col, body.na #pay-sent-f, body.na #dash-unsent,
 body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data-del-draw], body.na [data-edit-draw], body.na [data-pocket], body.na #pt-bulk, body.na #pt-runner-wrap{display:none !important;}
@@ -510,6 +510,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19c.5-3 2.7-4.8 5.5-4.8 1.6 0 3 .6 4 1.6M11.5 19c.5-3 2.4-4.8 5-4.8s4.5 1.8 5 4.8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
@@ -986,6 +987,26 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <a class="card tile" href="#phones" id="tile-phones"><svg><use href="#i-users"/></svg><div><b>Phone Numbers</b><span>Which students have a parent phone number and which are missing. Add the missing ones here.</span></div></a>
             <a class="card tile" href="#plinks" id="tile-plinks"><svg><use href="#i-users"/></svg><div><b>Parent Portal</b><span>Private link for each parent: fee, receipts, attendance, results. Notices, alerts and sending links.</span></div></a>
             <a class="card tile" href="#tlist" id="tile-tlist"><svg><use href="#i-users"/></svg><div><b>Teachers</b><span>Each teacher&rsquo;s page: login, classes and subjects (duty).</span></div></a>
+            <a class="card tile" href="#appfiles" id="tile-appfiles"><svg><use href="#i-download"/></svg><div><b>App Files</b><span>Download the whole app (latest version) as one zip, to keep safe or to give to an AI for changes.</span></div></a>
+          </div>
+        </section>
+
+        <section id="view-appfiles" class="page" hidden>
+          <div class="page-head"><div><a href="#other" class="btn sm" style="margin-bottom:8px">&larr; Other</a><h1>App Files</h1><p>The complete app in one zip. It is updated automatically with every new version.</p></div></div>
+          <div class="card" style="padding:20px;max-width:760px">
+            <div class="grid-2" style="gap:12px;margin-bottom:16px">
+              <div class="card stat"><span class="stat-label">App version now</span><span class="stat-value" id="af-ver">&mdash;</span><span class="stat-sub">Running on this device</span></div>
+              <div class="card stat" id="af-last-card"><span class="stat-label">Your last download</span><span class="stat-value" id="af-last">&mdash;</span><span class="stat-sub" id="af-last-sub">&nbsp;</span></div>
+            </div>
+            <button class="btn primary" type="button" id="af-dl"><svg><use href="#i-download"/></svg>Download app files (zip)</button>
+            <p class="muted" id="af-msg" style="margin-top:10px;font-size:13px"></p>
+            <h3 style="margin:22px 0 8px">What is inside</h3>
+            <ul class="muted" style="margin:0 0 0 18px;line-height:1.7;font-size:14px">
+              <li><b>START-HERE.txt</b>: how to give the files to an AI (e.g. the free Claude chat) and how to upload a change.</li>
+              <li><b>CLAUDE.md</b>: full notes of how the app works (for any AI).</li>
+              <li><b>index.html</b>, p.html, v.html, sw.js and the other app files, plus <b>firestore.rules</b>.</li>
+              <li>No student data and no passwords. Student data stays safe in Firebase (use Settings &rarr; Backup for that).</li>
+            </ul>
           </div>
         </section>
 
@@ -1635,7 +1656,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
 
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books & Items", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
+const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books & Items", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", appfiles:"App Files", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
 const SCHOOL = "ARBAZ PUBLIC SCHOOL";
 const $ = id => document.getElementById(id);
 let db = null, canWrite = true, canCollect = true, loaded = false, me = null, role = null, synced = false, tClasses = [], tAssign = {}, tAtt = [];
@@ -1962,7 +1983,7 @@ function setView(v){
   if (v === "more"){ $("more-sheet").hidden = !$("more-sheet").hidden; history.replaceState(null, "", "#" + view); return; }
   $("more-sheet").hidden = true;
   if (!canWrite && v === "upload") v = "dashboard";
-  if (role && !isAdmin() && (v === "settings" || v === "history")) v = "dashboard";
+  if (role && !isAdmin() && (v === "settings" || v === "history" || v === "appfiles")) v = "dashboard";
   if (role && v === "tlist" && !canTeachMgr()) v = "dashboard";
   if (noMoneyView() && (v === "report" || v === "partners")) v = "dashboard";
   if (isTeacher() && !TEACHER_VIEWS.includes(v)) v = "attendance";
@@ -1976,7 +1997,7 @@ function setView(v){
   renderView(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
-function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, phones: renderPhones, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
+function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, phones: renderPhones, appfiles: renderAppFiles, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
 
 /* ---------- dashboard charts (sirf hisaab dekhne walon ke liye) ---------- */
 const kMoney = v => { const a = Math.abs(v); return (v < 0 ? "-" : "") + (a >= 100000 ? (a / 100000).toFixed(a >= 1e6 ? 0 : 1).replace(/\.0$/, "") + "L" : a >= 1000 ? Math.round(a / 1000) + "k" : String(Math.round(a))); };
@@ -2048,6 +2069,29 @@ document.addEventListener("mousemove", e => {
 });
 document.addEventListener("scroll", () => { const t = $("viz-tip"); if (t) t.hidden = true; }, true);
 window.addEventListener("resize", debounce(() => { if (view === "dashboard") renderViz(); }));
+
+/* ---------- App Files: poori app ki zip (deploy har version ke saath app-files.zip banata hai) ---------- */
+const afLast = () => { try{ return localStorage.getItem("abz_af_last") || ""; }catch(e){ return ""; } };
+function renderAppFiles(){
+  $("af-ver").textContent = APP_VER;
+  const last = afLast(), newer = last && last !== APP_VER;
+  $("af-last").textContent = last || "Never";
+  $("af-last-sub").textContent = !last ? "Download once and keep it safe" : newer ? "A newer version is here. Download again." : "You have the latest files ✓";
+  $("af-last-card").classList.toggle("alert", !last || newer);
+}
+$("af-dl").addEventListener("click", async () => {
+  const b = $("af-dl"); b.disabled = true; $("af-msg").textContent = "Preparing…";
+  try{
+    const r = await fetch("app-files.zip?v=" + encodeURIComponent(APP_VER), {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob(), name = `arbaz-school-app-${APP_VER}.zip`, a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    try{ localStorage.setItem("abz_af_last", APP_VER); }catch(e){}
+    $("af-msg").innerHTML = `Saved as <b>${esc(name)}</b> in your Downloads folder.`; renderAppFiles();
+    audit("App files downloaded", "", APP_VER);
+  }catch(e){ $("af-msg").textContent = "Could not download. Check the internet and try again."; }
+  finally{ b.disabled = false; }
+});
 
 /* ---------- dashboard ---------- */
 function renderDashboard(){
@@ -5211,7 +5255,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v117";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v118";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
