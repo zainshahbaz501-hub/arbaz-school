@@ -597,9 +597,6 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <a class="card stat alert" id="dash-unsent" href="#collect" style="text-decoration:none;color:inherit" hidden><span class="stat-label">Receipts not sent to parents</span><span class="stat-value" id="st-unsent">0</span><span class="stat-sub" id="st-unsent-sub">&nbsp;</span></a>
             <div class="card stat"><span class="stat-label">Month</span><span class="stat-value" id="st-month" style="font-size:19px">—</span><span class="stat-sub" id="st-month-state">&nbsp;</span></div>
           </div>
-          <div class="viz-grid" id="dash-viz">
-            <div class="card viz-card viz-wide"><div class="card-head"><div><h2>Outstanding by class</h2><span class="muted viz-sub">Unpaid balance of each class right now</span></div><button class="btn sm" type="button" data-viz-tbl="cls">Table</button></div><div class="viz" id="viz-cls"></div></div>
-          </div>
           <div id="viz-tip" class="viz-tip" hidden></div>
           <div class="grid-2">
             <div class="card" style="grid-column:1/-1">
@@ -5260,7 +5257,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v121";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v122";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
