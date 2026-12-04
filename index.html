@@ -327,7 +327,8 @@ body.ro #close-month-card, body.ro #v-settings-card, body.ro a[href="#upload"]{d
 body.nc #at-save-bar, body.nc #at-allp,
 body.ro #add-book, body.ro #bk-buy, body.na [data-bk-ok], body.nc [data-bd-rcv], body.ro [data-edit-book], body.ro [data-del-book], body.nc [data-sell], body.nc #bk-sell-card,
 body.nrp .nav a[href="#report"], body.nrp .more-sheet a[href="#report"], body.nrp .bottomnav a[href="#report"]{display:none !important;}
-body.na #comp-card, body.na #dash-comp, body.na #comp-bell, body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
+body.na #comp-card, body.na #dash-comp, body.na #comp-bell, body.tch #tile-phones, body.ro .ph-edit{display:none !important;}
+body.na #portal-card, body.na .po-adm, body.nc #tile-tlist, body.tch #tile-tlist,
 body.na #pf-waive, body.na [data-wv-undo], body.na #rp-waive-card,
 body.na .sent-col, body.na #pay-sent-f, body.na #dash-unsent,
 body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data-del-draw], body.na [data-edit-draw], body.na [data-pocket], body.na #pt-bulk, body.na #pt-runner-wrap{display:none !important;}
@@ -952,6 +953,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
           <div class="page-head"><div><h1>Other</h1><p>More tools for the school.</p></div></div>
           <div class="tiles">
             <a class="card tile" href="#sacad"><svg><use href="#i-book"/></svg><div><b>Students</b><span>Attendance, Results and Monthly Report.</span></div></a>
+            <a class="card tile" href="#phones" id="tile-phones"><svg><use href="#i-users"/></svg><div><b>Phone Numbers</b><span>Which students have a parent phone number and which are missing. Add the missing ones here.</span></div></a>
             <a class="card tile" href="#plinks" id="tile-plinks"><svg><use href="#i-users"/></svg><div><b>Parent Portal</b><span>Private link for each parent: fee, receipts, attendance, results. Notices, alerts and sending links.</span></div></a>
             <a class="card tile" href="#tlist" id="tile-tlist"><svg><use href="#i-users"/></svg><div><b>Teachers</b><span>Each teacher&rsquo;s page: login, classes and subjects (duty).</span></div></a>
           </div>
@@ -1067,6 +1069,26 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <div class="actions"><button class="btn primary" id="tl-add" type="button"><svg><use href="#i-plus"/></svg>Add Teacher</button></div>
           </div>
           <div class="tl-grid" id="tl-grid"></div>
+        </section>
+
+        <section id="view-phones" class="page" hidden>
+          <div class="page-head">
+            <div><a href="#other" class="btn sm" style="margin-bottom:8px">&larr; Other</a><h1>Phone Numbers</h1><p>Parent WhatsApp numbers: who has one, who is missing, and numbers that look wrong.</p></div>
+            <div class="actions"><button class="btn" id="ph-csv" type="button"><svg><use href="#i-down"/></svg>Download missing list</button></div>
+          </div>
+          <div class="stats" id="ph-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px"></div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-head"><h2>Class-wise</h2><span class="muted" style="font-size:12.5px">Click a class to see its students</span></div>
+            <div class="table-wrap"><table class="t"><thead><tr><th>Class</th><th class="r">Students</th><th class="r">Have number</th><th class="r">Missing</th><th class="r">Wrong</th><th></th></tr></thead><tbody id="ph-cls"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="actions" style="flex:1">
+              <select class="select" id="ph-f" aria-label="Show"><option value="miss">Missing number</option><option value="bad">Wrong number</option><option value="ok">Has number</option><option value="all">All students</option></select>
+              <select class="select" id="ph-class" aria-label="Class"></select>
+              <input class="input" id="ph-q" placeholder="Search name or father" style="max-width:240px">
+            </div><span class="muted" id="ph-info"></span></div>
+            <div class="list" id="ph-list"></div>
+          </div>
         </section>
 
         <section id="view-plinks" class="page" hidden>
@@ -1582,7 +1604,7 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
 
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
+const VIEWS = {dashboard:"Dashboard", collect:"Fee Collection", students:"Students", vouchers:"Fee Vouchers", defaulters:"Defaulters", upload:"Bulk Update", settings:"Settings & Staff", history:"History", books:"Books", other:"Other", sacad:"Students", attendance:"Attendance", plinks:"Parent Portal", phones:"Phone Numbers", tlist:"Teachers", results:"Results", mreport:"Monthly Report", expenses:"Expenses & Salaries", report:"Reports", partners:"Partners"};
 const SCHOOL = "ARBAZ PUBLIC SCHOOL";
 const $ = id => document.getElementById(id);
 let db = null, canWrite = true, canCollect = true, loaded = false, me = null, role = null, synced = false, tClasses = [], tAssign = {}, tAtt = [];
@@ -1914,7 +1936,7 @@ function setView(v){
   renderView(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
-function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
+function renderView(){ ({dashboard: renderDashboard, collect: renderCollect, students: renderStudents, vouchers: renderVouchers, defaulters: renderDefaulters, upload: renderUpload, settings: renderSettings, history: renderHistory, books: renderBooks, other: () => {}, sacad: () => {}, attendance: renderAttendance, plinks: renderPLinks, phones: renderPhones, tlist: renderTList, results: renderResults, mreport: renderMReport, expenses: renderExpenses, report: renderReport, partners: renderPartners})[view](); }
 
 /* ---------- dashboard ---------- */
 function renderDashboard(){
@@ -5059,7 +5081,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v105";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v106";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
@@ -5304,6 +5326,49 @@ function enterApp(r, shown){
     renderView();
   }
 }
+
+/* ---------- Other → Phone Numbers: kin ke number aa gaye, kin ke reh gaye ---------- */
+const phState = s => !String(s.phone || "").trim() ? "miss" : waNum(s.phone) || /^\+?966\d{9}$/.test(String(s.phone).replace(/[^\d+]/g, "")) ? "ok" : "bad";
+function renderPhones(){
+  const list = students.filter(s => clsKey(s) !== PASSED), cnt = st => list.filter(s => phState(s) === st).length;
+  const tot = list.length, ok = cnt("ok"), miss = cnt("miss"), bad = cnt("bad"), pct = tot ? Math.round(ok / tot * 100) : 0;
+  const card = (l, v, sub, cls, f) => `<a class="card stat ${cls}" href="#phones" data-ph-go="${f}" style="text-decoration:none;color:inherit;padding:14px 16px"><span class="stat-label">${l}</span><span class="stat-value">${v}</span><span class="stat-sub">${sub}</span></a>`;
+  $("ph-stats").innerHTML = card("Students", tot, "Active students", "", "all") + card("Have number", ok, pct + "% done", "", "ok") + card("Missing", miss, miss ? "Tap to add" : "All done ✓", miss ? "alert" : "", "miss") + card("Wrong number", bad, bad ? "Tap to fix" : "None", bad ? "alert" : "", "bad");
+  $("ph-cls").innerHTML = groupByClass(list).map(g => { const o = g.items.filter(s => phState(s) === "ok").length, m = g.items.filter(s => phState(s) === "miss").length, b = g.items.filter(s => phState(s) === "bad").length, pc = Math.round(o / g.items.length * 100);
+    return `<tr class="row" data-ph-cls="${esc(g.cls)}" style="cursor:pointer"><td><b>${esc(g.cls)}</b></td><td class="r">${g.items.length}</td><td class="r" style="color:var(--good)">${o}</td><td class="r ${m ? "red" : ""}">${m}</td><td class="r ${b ? "red" : ""}">${b}</td><td style="min-width:110px"><div class="bar"><i style="width:${pc}%"></i></div></td></tr>`; }).join("");
+  const sel = $("ph-class"), cur = sel.value; sel.innerHTML = `<option value="">All classes</option>` + groupByClass(list).map(g => `<option${g.cls === cur ? " selected" : ""}>${esc(g.cls)}</option>`).join("");
+  const f = $("ph-f").value, c = sel.value, q = $("ph-q").value.trim().toLowerCase();
+  const rows = list.filter(s => (f === "all" || phState(s) === f) && (!c || clsKey(s) === c) && (!q || (s.name + " " + s.father).toLowerCase().includes(q)));
+  $("ph-info").textContent = `${rows.length} student${rows.length === 1 ? "" : "s"}`;
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#ph-list")) return;   /* number likhte waqt list na badle */
+  $("ph-list").innerHTML = rows.map(s => { const st = phState(s);
+    return `<div class="list-item" style="gap:10px;flex-wrap:wrap"><div class="name-cell" style="flex:1;min-width:180px"><b>${esc(s.name)}</b><span>${esc(s.cls)}${s.father ? " · " + esc(s.father) : ""}</span></div>
+      ${canWrite ? `<div class="actions ph-edit" style="flex-wrap:nowrap"><input class="input" inputmode="tel" maxlength="20" placeholder="03xx-xxxxxxx" value="${esc(s.phone || "")}" data-ph-in="${esc(s.id)}" style="width:160px"><button class="btn sm primary" type="button" data-ph-save="${esc(s.id)}">Save</button></div>` : `<span class="${st === "ok" ? "" : "red"}">${esc(s.phone || "No number")}</span>`}
+      <span class="status ${st === "ok" ? "s-paid" : st === "bad" ? "s-partial" : "s-unpaid"}" style="min-width:74px;text-align:center">${st === "ok" ? "OK" : st === "bad" ? "Check" : "Missing"}</span></div>`; }).join("")
+    || `<div class="empty">${f === "miss" ? "No student is missing a number ✓" : f === "bad" ? "No wrong numbers ✓" : "Nobody here."}</div>`;
+}
+["ph-f", "ph-class"].forEach(id => $(id).addEventListener("change", renderPhones));
+$("ph-q").addEventListener("input", renderPhones);
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-ph-go]"); if (go){ e.preventDefault(); $("ph-f").value = go.dataset.phGo; $("ph-class").value = ""; renderPhones(); $("ph-list").scrollIntoView({behavior: "smooth", block: "start"}); return; }
+  const tr = e.target.closest("[data-ph-cls]"); if (tr){ $("ph-class").value = tr.dataset.phCls; $("ph-f").value = "all"; renderPhones(); $("ph-list").scrollIntoView({behavior: "smooth", block: "start"}); }
+});
+async function phSave(id){
+  const s = byId(id), inp = document.querySelector(`[data-ph-in="${CSS.escape(id)}"]`); if (!s || !inp || !canWrite) return;
+  const v = inp.value.trim();
+  if (v && !waNum(v) && !/^\+?966\d{9}$/.test(v.replace(/[^\d+]/g, ""))){ toast("This number looks wrong. Use 11 digits like 0300-1234567.", 4000); inp.focus(); return; }
+  if (v === (s.phone || "")){ toast("No change"); return; }
+  try{ const old = s.phone || ""; await saveWrite(col("students").doc(id).update({phone: v}), "Phone number"); audit("Phone number changed", `${s.name} (${s.cls})`, `${old || "none"} → ${v || "none"}`); s.phone = v; toast("Saved"); inp.blur(); renderPhones(); }
+  catch(err){ notice("err", "Could not save the number."); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-ph-save]"); if (b) phSave(b.dataset.phSave); });
+document.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest("[data-ph-in]"); if (i && e.key === "Enter"){ e.preventDefault(); phSave(i.dataset.phIn); } });
+$("ph-csv").addEventListener("click", () => {
+  const rows = students.filter(s => clsKey(s) !== PASSED && phState(s) !== "ok");
+  if (!rows.length){ toast("No missing numbers ✓"); return; }
+  const out = [csvLine(["Name", "Father Name", "Phone", "Level"])].concat(rows.map(s => csvLine([s.name, s.father, s.phone || "", s.cls])));
+  saveFile(`Missing_phone_numbers_${todayISO()}.csv`, "\ufeff" + out.join("\n"));
+});
 
 /* ---------- naya version aaya ho to batao (purana version phone/computer mein atka na rahe) ---------- */
 let updChecked = 0;
