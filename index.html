@@ -602,11 +602,11 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
           </div>
           <div id="viz-tip" class="viz-tip" hidden></div>
           <div class="grid-2">
-            <div class="card">
-              <div class="card-head"><h2>Class-wise Collection</h2></div>
+            <div class="card" style="grid-column:1/-1">
+              <div class="card-head"><h2>Class-wise Collection</h2><span class="muted" style="font-size:12.5px">Outstanding = old dues up to last month &middot; Total to collect = old dues + this month&rsquo;s fee</span></div>
               <div class="table-wrap">
-                <table class="t" style="min-width:560px">
-                  <thead><tr><th>Class</th><th class="r">Students</th><th class="r">Paid</th><th class="r">Collected</th><th class="r">Outstanding</th><th style="width:18%"></th></tr></thead>
+                <table class="t" style="min-width:640px">
+                  <thead><tr><th>Class</th><th class="r">Students</th><th class="r">Paid</th><th class="r">Collected</th><th class="r" title="Old dues up to last month">Outstanding</th><th class="r" title="Old dues + this month's fee still to collect">Total to collect</th><th style="width:16%"></th></tr></thead>
                   <tbody id="dash-classes"></tbody>
                 </table>
               </div>
@@ -2126,10 +2126,12 @@ function renderDashboard(){
   $("dash-classes").innerHTML = groups.map(g => {
     const paid = g.items.filter(s => statusOf(s) === "paid").length;
     const c = collectedFor(g.items), bal = g.items.reduce((a,s) => a + Math.max(0, s.prevBalance), 0);
+    /* abhi kitna lena hai: jis ne is mahine diya us ka bacha hua baqaya, baaqi ka purana baqaya + is mahine ki fee (voucher wala "Total payable") */
+    const toGet = g.items.reduce((a,s) => a + (paysOf(s.id).length ? Math.max(0, s.prevBalance) : dueNow(s)), 0);
     return `<tr class="row"><td><span class="chip">${esc(g.cls)}</span></td><td class="r num">${g.items.length}</td><td class="r num">${paid}</td>
-      <td class="r money" style="color:var(--good);font-weight:600">${money(c)}</td><td class="r money ${bal ? "red" : "zero"}">${money(bal)}</td>
+      <td class="r money" style="color:var(--good);font-weight:600">${money(c)}</td><td class="r money ${bal ? "red" : "zero"}">${money(bal)}</td><td class="r money ${toGet ? "red" : "zero"}" style="font-weight:700">${money(toGet)}</td>
       <td><div class="bar"><i style="width:${(g.items.length ? paid / g.items.length * 100 : 0).toFixed(0)}%"></i></div></td></tr>`;
-  }).join("") || `<tr><td class="empty" colspan="6">No students yet.</td></tr>`;
+  }).join("") || `<tr><td class="empty" colspan="7">No students yet.</td></tr>`;
   $("dash-recent").innerHTML = payments.slice(0, 7).map(p => `
     <div class="list-item"><div class="name-cell"><button class="link-btn" data-receipt="${esc(p.id)}"><b>${esc(p.name)}${typeChip(p)}</b></button><span>${esc(p.cls)} · ${fmtDate(p.date)} · #${esc(p.receipt)}</span></div><b class="money" style="color:var(--good)">${money(p.amount)}</b></div>`).join("")
     || `<div class="empty"><b>No receipts yet</b>No fee collected in ${esc(mlabel())}.</div>`;
@@ -5258,7 +5260,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v120";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v121";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 if (APP_VER !== "dev" && $("side-ver")) $("side-ver").textContent = APP_VER;
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
