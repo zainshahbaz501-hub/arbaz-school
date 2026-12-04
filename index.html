@@ -597,8 +597,6 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
             <div class="card stat"><span class="stat-label">Month</span><span class="stat-value" id="st-month" style="font-size:19px">—</span><span class="stat-sub" id="st-month-state">&nbsp;</span></div>
           </div>
           <div class="viz-grid" id="dash-viz">
-            <div class="card viz-card"><div class="card-head"><div><h2>Income per month</h2><span class="muted viz-sub">Fees, paper fund, registers, other income and approved books &middot; last 12 months</span></div><button class="btn sm" type="button" data-viz-tbl="inc">Table</button></div><div class="viz" id="viz-inc"></div></div>
-            <div class="card viz-card"><div class="card-head"><div><h2>Income vs expenses</h2><span class="muted viz-sub">Expenses include salaries and approved books cost</span></div><button class="btn sm" type="button" data-viz-tbl="ie">Table</button></div><div class="viz" id="viz-ie"></div></div>
             <div class="card viz-card viz-wide"><div class="card-head"><div><h2>Outstanding by class</h2><span class="muted viz-sub">Unpaid balance of each class right now</span></div><button class="btn sm" type="button" data-viz-tbl="cls">Table</button></div><div class="viz" id="viz-cls"></div></div>
           </div>
           <div id="viz-tip" class="viz-tip" hidden></div>
@@ -2028,13 +2026,6 @@ function renderViz(){
   const cl = groupByClass(students.filter(s => clsKey(s) !== PASSED)).map(g => ({l: g.cls, v: g.items.reduce((a, s) => a + Math.max(0, s.prevBalance), 0), n: g.items.filter(s => s.prevBalance > 0).length}));
   cl.forEach(d => { d.tip = `<b>${esc(d.l)}</b><div class="row"><span>Outstanding</span><span>${money(d.v)}</span></div><div class="row"><span>Students owing</span><span>${d.n}</span></div>`; });
   if (vizShowTbl.cls) vizTable($("viz-cls"), ["Class", "Outstanding"], cl.map(d => [d.l, d.v])); else vizHBars($("viz-cls"), cl, {aria: "Outstanding balance by class"});
-  if (!reportCache){ ["viz-inc", "viz-ie"].forEach(id => { $(id).innerHTML = `<div class="empty" style="padding:30px"><div class="spinner" style="margin:0 auto 8px"></div>Calculating…</div>`; }); if (!reportLoading) loadReport(); return; }
-  const ms = vizMonths(), rw = reportCache.rows, inc = ms.map(k => { const x = rw[k] || {}; return (x.fee || 0) + (x.paper || 0) + (x.other || 0) + (x.bookIn || 0); }), ex = ms.map(k => { const x = rw[k] || {}; return (x.salary || 0) + (x.exp || 0) + (x.bookOut || 0); });
-  const full = ms.map(k => monthName(k));
-  if (vizShowTbl.inc) vizTable($("viz-inc"), ["Month", "Income"], ms.map((k, i) => [full[i], inc[i]]));
-  else vizBars($("viz-inc"), ms.map((k, i) => ({l: mShort(k), v: inc[i], tip: `<b>${esc(full[i])}</b><div class="row"><span>Income</span><span>${money(inc[i])}</span></div>`})), {aria: "Income per month, last 12 months"});
-  if (vizShowTbl.ie) vizTable($("viz-ie"), ["Month", "Income", "Expenses", "Profit"], ms.map((k, i) => [full[i], inc[i], ex[i], inc[i] - ex[i]]));
-  else vizLines($("viz-ie"), ms.map(mShort), [{name: "Income", color: "var(--viz-1)", vals: inc}, {name: "Expenses", color: "var(--viz-2)", vals: ex}], {aria: "Income and expenses per month", full});
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-viz-tbl]"); if (!b) return; const k = b.dataset.vizTbl; vizShowTbl[k] = !vizShowTbl[k]; b.textContent = vizShowTbl[k] ? "Chart" : "Table"; renderViz(); });
 document.addEventListener("mousemove", e => {
@@ -5203,7 +5194,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v110";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v111";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
