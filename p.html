@@ -154,9 +154,17 @@ button.btn{border:1.5px solid #1d3a5c;font-family:inherit;cursor:pointer;}
     const S = v => ({stringValue: String(v)});
     const body = {fields: {token: S(token), type: S(document.getElementById("cp-type").value), text: S(text.slice(0, 1000)), phone: S(document.getElementById("cp-phone").value.trim().slice(0, 20)),
       at: S(new Date().toISOString()), status: S("new"), name: S(String(d.name || "").slice(0, 80)), cls: S(String(d.cls || "").slice(0, 40))}};
+    /* har link se din mein zyada se zyada 3 (rules pakka karte hain): id = token_din_1/2/3 (UTC din; phone ki ghari ghalat ho to kal/parson bhi try) */
+    const dKey = ms => { const x = new Date(ms); return x.getUTCFullYear() + "-" + (x.getUTCMonth() + 1) + "-" + x.getUTCDate(); };
+    const days = [dKey(Date.now()), dKey(Date.now() - 864e5), dKey(Date.now() + 864e5)];
     try{
-      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/complaints?key=${cfg.apiKey}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-      if (!r.ok) throw new Error(r.status);
+      let ok = false;
+      for (const dk of days){ for (const n of [1, 2, 3]){
+        const r = await fetch(`https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/complaints?documentId=${encodeURIComponent(token + "_" + dk + "_" + n)}&key=${cfg.apiKey}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+        if (r.ok){ ok = true; break; }
+        if (r.status !== 403 && r.status !== 409) throw new Error(r.status);
+      } if (ok) break; }
+      if (!ok){ msg.style.color = "var(--bad)"; msg.textContent = "You can send up to 3 messages a day. Please try again tomorrow."; return; }
       try{ localStorage.setItem("abz_cp_" + token, String(Date.now())); }catch(e){}
       t.value = ""; msg.style.color = "var(--good)"; msg.innerHTML = "&#10003; Thank you. Your message has reached the school. The reply will show here.";
     }catch(e){ msg.style.color = "var(--bad)"; msg.textContent = "Could not send. Please check your internet and try again."; }
