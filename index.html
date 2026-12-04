@@ -1372,8 +1372,8 @@ body.na [data-edit-inc], body.na #open-promote, body.na #add-draw, body.na [data
       <div class="results" id="sl-add-results" hidden style="max-height:200px"></div>
       <div class="breakdown" style="margin-top:12px"><div><span><b>Total</b> <span class="muted" id="sl-count"></span></span><b class="money" id="sl-total">Rs. 0</b></div></div>
       <div class="row2" style="margin-top:10px;align-items:end">
-        <div class="field"><label for="sl-paid">Amount paid now (Rs)</label><input class="input big num" type="number" id="sl-paid" min="0" placeholder="Full amount"></div>
-        <div class="muted" id="sl-due-note" style="font-size:13px;padding-bottom:10px">Leave empty if paid in full. Write less (or 0) if the rest will be paid later.</div>
+        <div class="field"><label for="sl-paid">Amount paid now (Rs)</label><input class="input big num" type="number" id="sl-paid" min="0" placeholder="Amount received"></div>
+        <div class="muted" id="sl-due-note" style="font-size:13px;padding-bottom:10px">Write the amount received now. Write 0 if nothing was paid (all on credit).</div>
       </div>
       <div id="sl-error" class="notice err" hidden></div>
     </div>
@@ -3627,7 +3627,7 @@ function sellTotal(){
   const g = sellGroups(), t = g.reduce((a, x) => a + x.items.reduce((b, i) => b + i.q * i.p, 0), 0);
   $("sl-total").textContent = money(t); $("sl-count").textContent = sellKids.length > 1 ? `(${sellKids.length} children)` : "";
   const pv = $("sl-paid").value.trim(), paid = pv === "" ? t : Math.max(0, Math.round(Number(pv) || 0));
-  $("sl-due-note").innerHTML = pv === "" ? "Leave empty if paid in full. Write less (or 0) if the rest will be paid later."
+  $("sl-due-note").innerHTML = pv === "" ? `<b class="red">Write the amount received now</b> (total ${money(t)}). Write 0 if nothing was paid.`
     : paid > t ? '<span class="red">More than the total.</span>' : paid < t ? `<b class="red">${money(t - paid)} will be added to Books Dues (udhaar).</b>` : "Paid in full.";
   $("sl-save").textContent = paid < t && pv !== "" ? "Save (with dues) & Print Slip" : "Save & Print Slip";
   return t;
@@ -3671,7 +3671,9 @@ $("sell-form").addEventListener("submit", async e => {
   if (!db || !canCollect) return;
   const groups = sellGroups(), total = groups.reduce((a, g) => a + g.items.reduce((b, i) => b + i.q * i.p, 0), 0);
   if (!groups.length || total <= 0){ $("sl-error").textContent = "Select at least one book or type an item with its amount."; $("sl-error").hidden = false; return; }
-  const pv = $("sl-paid").value.trim(), paidAll = pv === "" ? total : Math.round(Number(pv) || 0);
+  const pv = $("sl-paid").value.trim();
+  if (pv === ""){ $("sl-error").textContent = "Write the amount paid now (write 0 if nothing was paid)."; $("sl-error").hidden = false; $("sl-paid").focus(); return; }
+  const paidAll = Math.round(Number(pv) || 0);
   if (paidAll < 0 || paidAll > total){ $("sl-error").textContent = "Amount paid must be between 0 and " + money(total) + "."; $("sl-error").hidden = false; return; }
   $("sl-save").disabled = true;
   let left = paidAll;   /* jo paise mile, bachon mein tarteeb se baant-te hain */
@@ -5094,7 +5096,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v107";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v108";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
