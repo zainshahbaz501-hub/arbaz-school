@@ -5142,16 +5142,24 @@ let rosterHave = null, rosterTimer = null;
 const clsSlug = c => String(c).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "none";
 function watchRoster(){
   if (!canWrite || isTeacher()) return;
-  col("roster").onSnapshot(snap => { rosterHave = {}; snap.docs.forEach(d => { rosterHave[d.id] = JSON.stringify((d.data() || {}).list || []); }); queueRoster(); }, () => {});
+  col("roster").onSnapshot(snap => { if (snap.metadata && snap.metadata.hasPendingWrites) return; rosterHave = {}; snap.docs.forEach(d => { rosterHave[d.id] = rosterKey((d.data() || {}).list || []); }); queueRoster(); }, () => {});
 }
+/* Firestore map ke keys ki tarteeb badal deta hai: is liye hamesha aik hi tarteeb mein milao (warna har 3 second dobara likhta tha = roz ki muft had khatam) */
+const rosterItem = x => ({father: String(x.father || ""), id: String(x.id || ""), name: String(x.name || ""), order: Number(x.order) || 0, phone: String(x.phone || "")});
+const rosterKey = list => JSON.stringify((list || []).map(rosterItem));
+let rosterLast = 0;
 function queueRoster(){ clearTimeout(rosterTimer); rosterTimer = setTimeout(syncRoster, 3000); }
 async function syncRoster(){
   if (!db || !canWrite || isTeacher() || !loaded || !rosterHave) return;
-  const want = {}; groupByClass(students).forEach(g => { want[clsSlug(g.cls)] = {cls: g.cls, list: g.items.map(s => ({id: s.id, name: s.name, father: s.father, phone: s.phone, order: s.order}))}; });
+  const want = {}; groupByClass(students).forEach(g => { want[clsSlug(g.cls)] = {cls: g.cls, list: g.items.map(rosterItem)}; });
   const b = db.batch(); let n = 0;
   Object.entries(want).forEach(([k, v]) => { if (rosterHave[k] !== JSON.stringify(v.list)){ b.set(col("roster").doc(k), {cls: v.cls, list: v.list, at: new Date().toISOString()}); n++; } });
   Object.keys(rosterHave).forEach(k => { if (!want[k]){ b.delete(col("roster").doc(k)); n++; } });
-  if (n) try{ await b.commit(); }catch(e){}
+  if (!n) return;
+  if (Date.now() - rosterLast < 60000){ clearTimeout(rosterTimer); rosterTimer = setTimeout(syncRoster, 60000); return; }   /* hifazat: minute mein aik dafa se zyada nahi */
+  rosterLast = Date.now();
+  Object.entries(want).forEach(([k, v]) => { rosterHave[k] = JSON.stringify(v.list); });
+  try{ await b.commit(); }catch(e){}
 }
 function startTeacherSync(){
   const timer = setTimeout(() => { if (!loaded){ setLive(false, "Offline"); notice("err", "Could not load data. Check your internet connection and reload the page."); } }, 10000);
@@ -5194,7 +5202,7 @@ document.addEventListener("click", async e => {
   if (cp){ const t = inviteText(cp.dataset.copyInvite, cp.dataset.shareRole);
     try{ await navigator.clipboard.writeText(t); toast("Message copied. Paste it in WhatsApp or SMS."); }catch(err){ toast("Could not copy. Use the WhatsApp or Email button."); } }
 });
-const APP_VER = "v113";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
+const APP_VER = "v114";   /* deploy.sh yahan sw.js wala version (vNN) likhta hai */
 /* Settings: har access ki tafseel sirf click par */
 const ACC_INFO = {
   clerk: ["Fee Collector (no Reports)", ["Collect fees and issue receipts", "Sell books", "Attendance and marks", "Give teachers their duty"], ["See Reports and Partners", "Edit or delete entries", "Change fees or balances"]],
